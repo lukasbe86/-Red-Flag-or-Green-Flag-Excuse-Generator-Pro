@@ -61,6 +61,63 @@ sich besser machen lässt.
 
 ---
 
+## Git-Hooks — Aufgaben automatisch als Issues anlegen
+
+Im Repo steckt ein Pre-Commit-Hook, der aus zwei Textdateien automatisch
+GitHub-Issues erstellt. Praktisch, um Ideen und User Stories schnell
+festzuhalten, ohne die GitHub-Oberfläche zu öffnen.
+
+### Einrichtung (einmalig pro Klon)
+
+Voraussetzung: [GitHub CLI](https://cli.github.com) installiert und
+angemeldet (`gh auth login`).
+
+```bash
+# Windows — Doppelklick genügt
+setup-hooks.bat
+
+# Mac/Linux
+bash tools/hooks/setup-hooks.sh
+```
+
+Das Skript installiert den Hook, legt `ideen.txt` und `stories.txt` an und
+erstellt die Labels `idea` und `user-story`.
+
+### Verwendung
+
+**Schnelle Ideen** → in `ideen.txt` eintragen:
+
+```
+- Dark Mode einbauen
+- Bug: Ergebnis lässt sich nicht kopieren
+```
+
+Jede Zeile mit `- ` wird zu einem Issue mit Label `idea`.
+
+**User Stories** → in `stories.txt` eintragen:
+
+```
+---
+Als: Nutzer
+Möchte ich: den Dreistigkeits-Grad einstellen können
+Damit: die Ausrede zur Situation passt
+Akzeptanzkriterien:
+  - Schieberegler von „glaubwürdig" bis „absurd"
+Aufgaben:
+  - [ ] Slider-Komponente bauen
+---
+```
+
+Jeder `---`-Block wird zu einem Issue mit Label `user-story`.
+
+Beim nächsten `git commit` läuft der Hook automatisch: die Issues werden
+angelegt und die Dateien danach auf ihre Vorlage zurückgesetzt. Zeilen mit
+`#` sind Kommentare und bleiben erhalten.
+
+Ausführliche Anleitung samt Troubleshooting: [`tools/hooks/SETUP.md`](tools/hooks/SETUP.md).
+
+---
+
 ## Status
 
 🚧 Projekt-Setup — Tech-Stack und Architektur werden noch festgelegt.
