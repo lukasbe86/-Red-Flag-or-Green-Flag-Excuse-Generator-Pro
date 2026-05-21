@@ -51,13 +51,13 @@ sich besser machen lässt.
 
 ## Team
 
-| Name            | GitHub                                       |
-|-----------------|----------------------------------------------|
-| Marina          | [@MFlame999](https://github.com/MFlame999)   |
-| David Vaupel    | [@MCCMDave](https://github.com/MCCMDave)     |
-| Lukas Behlau    | [@lukasbe86](https://github.com/lukasbe86)   |
-| Miguel Gil Vera | [@Zencey](https://github.com/Zencey)         |
-| Roman           | _GitHub-Link folgt_                          |
+| Name            | GitHub                                             |
+|-----------------|----------------------------------------------------|
+| Marina          | [@MFlame999](https://github.com/MFlame999)         |
+| David Vaupel    | [@MCCMDave](https://github.com/MCCMDave)           |
+| Lukas Behlau    | [@lukasbe86](https://github.com/lukasbe86)         |
+| Miguel Gil Vera | [@Zencey](https://github.com/Zencey)               |
+| Roman           | [@kokolores495](https://github.com/kokolores495)   |
 
 ---
 
