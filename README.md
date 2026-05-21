@@ -1,10 +1,9 @@
-# Projekt 5 — Excuse Generator Pro & Apology Accepted?
+# Projekt 5 — Excuse Generator Pro & Red Flag or Green Flag?
 
-Ein zweigeteiltes KI-Projekt rund um die unangenehmen Momente des Alltags:
-einmal **bevor** etwas schiefgeht (eine Ausrede finden) und einmal **danach**
-(sich entschuldigen). Beide Teile folgen derselben Idee — eine Situation
-eingeben, ein paar Parameter wählen, und die KI liefert einen fertigen,
-direkt kopierbaren Text samt Einschätzung.
+Ein zweigeteiltes KI-Projekt rund um zwischenmenschliche Situationen. In
+beiden Teilen wird eine Situation beschrieben — und die KI liefert etwas
+Konkretes zurück: einmal eine fertige Ausrede zum direkten Verschicken,
+einmal ein ehrliches Verdict, über das anschließend die Community abstimmt.
 
 ---
 
@@ -27,25 +26,24 @@ Situation funktioniert.
 
 ---
 
-## 🙏 Apology Accepted?
+## 🔴 Red Flag or Green Flag?
 
-Etwas verbockt und keine Idee, wie die Entschuldigung aussehen soll.
+Eine Situation beschreiben — Beziehung, Freundschaft, Job, was auch immer.
+Die KI analysiert sie und gibt ein klares Verdict:
 
-So funktioniert's:
+- 🔴 **Red Flag**
+- 🟡 **Yellow Flag**
+- 🟢 **Green Flag**
 
-- **Vorfall beschreiben** — was ist passiert.
-- **Empfänger wählen** — an wen die Entschuldigung geht.
+— jeweils mit Begründung, warum.
 
-Die KI generiert **drei Versionen**:
+Danach landet der Post **anonym** in der Community: andere stimmen ab, ob
+sie zustimmen. Am Ende wird sichtbar, wie viele Menschen den Verdacht
+teilen — oder ob hier jemand überreagiert.
 
-1. **Aufrichtig** — die ehrliche, vollständige Entschuldigung.
-2. **Minimal** — kurz, knapp, sachlich.
-3. **Passiv-aggressiv** — die „ich entschuldige mich, aber eigentlich nicht
-   wirklich"-Variante.
-
-Anschließend folgt eine ehrliche Analyse: **Wie hoch ist die Chance, dass
-die Entschuldigung angenommen wird?** — inklusive einem konkreten Tipp, was
-sich besser machen lässt.
+**Der Twist:** Es lässt sich auch die Gegenseite eingeben — „mein Partner
+sagt das über mich, bin ich ein Red Flag?". Dann richtet die App eben über
+denjenigen, der fragt.
 
 ---
 
