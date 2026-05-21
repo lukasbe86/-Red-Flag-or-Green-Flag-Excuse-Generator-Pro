@@ -1,0 +1,277 @@
+#!/bin/sh
+
+# Wechsle zum Repository-Root
+cd "$(git rev-parse --show-toplevel)" || exit 1
+
+# Pfade zu den Todo-Dateien (jetzt im Repo-Root)
+TODO_FILE="ideen.txt"
+STORIES_FILE="stories.txt"
+LOG_FILE="logs/todo-hook.log"
+
+# Sicherstellen dass logs/ Verzeichnis existiert
+if [ ! -d "logs" ]; then
+    mkdir -p logs
+fi
+
+# Logging-Funktion (neueste Einträge oben!)
+log() {
+    TEMP_FILE=$(mktemp)
+    echo "[$(date '+%Y-%m-%d %H:%M:%S')] $1" > "$TEMP_FILE"
+    cat "$LOG_FILE" >> "$TEMP_FILE" 2>/dev/null
+    mv "$TEMP_FILE" "$LOG_FILE"
+}
+
+# Prüfen, ob gh installiert ist
+if ! command -v gh > /dev/null 2>&1; then
+    log "ERROR: GitHub CLI (gh) ist nicht installiert"
+    echo "⚠️  GitHub CLI (gh) nicht gefunden - bitte installieren"
+    exit 0
+fi
+
+# Zähler für erstellte Issues
+TOTAL_CREATED=0
+TOTAL_FAILED=0
+
+# ============================================
+# TEIL 1: Simple Todos (ideen.txt)
+# ============================================
+if [ -s "$TODO_FILE" ]; then
+    log "INFO: Verarbeite ideen.txt"
+    echo "------------------------------------------------"
+    echo "💡 Erstelle einfache Issues aus ideen.txt..."
+
+    CREATED=0
+    FAILED=0
+
+    while IFS= read -r line || [ -n "$line" ]; do
+        # Leerzeilen und Kommentare überspringen
+        if [ -z "$line" ]; then continue; fi
+        if echo "$line" | grep -q '^#'; then continue; fi
+
+        # Prüfen auf "- " Format und Titel extrahieren
+        case "$line" in
+            -\ *)
+                CLEAN_TITLE=$(echo "$line" | sed 's/^- *//')
+
+                echo "   > Erstelle Idee: '$CLEAN_TITLE'"
+                log "INFO: Erstelle Simple Issue: '$CLEAN_TITLE'"
+
+                # Issue erstellen mit Label "idea"
+                if gh issue create \
+                  --title "$CLEAN_TITLE" \
+                  --body "" \
+                  --assignee "@me" \
+                  --label "idea" >> "$LOG_FILE" 2>&1; then
+                    CREATED=$((CREATED + 1))
+                    log "SUCCESS: Simple Issue erstellt: '$CLEAN_TITLE'"
+                else
+                    FAILED=$((FAILED + 1))
+                    log "ERROR: Issue konnte nicht erstellt werden: '$CLEAN_TITLE'"
+                    echo "   ⚠️  Fehler bei: '$CLEAN_TITLE' (siehe Log)"
+                fi
+                ;;
+        esac
+    done < "$TODO_FILE"
+
+    # Datei mit Template neu befüllen nur bei Erfolg
+    if [ $FAILED -eq 0 ] && [ $CREATED -gt 0 ]; then
+        cat > "$TODO_FILE" << 'EOF'
+# 💡 Ideen & schnelle Tasks
+# Werden automatisch als GitHub Issues erstellt (Label: "idea")
+#
+# Format: - Dein Ideen-Text
+#
+# Beispiel:
+# - Dark Mode für die Oberfläche implementieren
+# - Performance der Datenbankabfragen optimieren
+#
+# Kommentare (Zeilen mit #) werden ignoriert und bleiben erhalten!
+# Nur Zeilen mit "- " werden als Issues erstellt.
+EOF
+        log "INFO: ideen.txt zurückgesetzt (Template wiederhergestellt)"
+        echo "✅ Simple Todos: $CREATED erstellt"
+    elif [ $FAILED -gt 0 ]; then
+        log "WARNING: ideen.txt NICHT zurückgesetzt wegen Fehlern"
+        echo "   ⚠️  ideen.txt wurde NICHT zurückgesetzt (Fehler aufgetreten)"
+    fi
+
+    TOTAL_CREATED=$((TOTAL_CREATED + CREATED))
+    TOTAL_FAILED=$((TOTAL_FAILED + FAILED))
+fi
+
+# ============================================
+# TEIL 2: User Stories (stories.txt)
+# ============================================
+if [ -s "$STORIES_FILE" ]; then
+    log "INFO: Verarbeite stories.txt"
+    echo "------------------------------------------------"
+    echo "📖 Erstelle User Stories aus stories.txt..."
+
+    CREATED=0
+    FAILED=0
+
+    # Story-Variablen
+    IN_STORY=0
+    AS_A=""
+    I_WANT=""
+    SO_THAT=""
+    ACCEPTANCE=""
+    TASKS=""
+    CURRENT_SECTION=""
+
+    while IFS= read -r line || [ -n "$line" ]; do
+        # Leerzeilen und Kommentare überspringen
+        if [ -z "$line" ]; then continue; fi
+        if echo "$line" | grep -q '^#'; then continue; fi
+
+        # Story-Start erkennen
+        if echo "$line" | grep -q "^---$"; then
+            if [ $IN_STORY -eq 0 ]; then
+                # Story beginnt
+                IN_STORY=1
+                AS_A=""
+                I_WANT=""
+                SO_THAT=""
+                ACCEPTANCE=""
+                TASKS=""
+                CURRENT_SECTION=""
+            else
+                # Story endet - Issue erstellen
+                if [ -n "$I_WANT" ]; then
+                    # Issue-Titel generieren
+                    TITLE="User Story: $I_WANT"
+
+                    # Issue-Body zusammenbauen (Deutsch!)
+                    BODY="## 📖 User Story\n\n"
+
+                    if [ -n "$AS_A" ]; then
+                        BODY="${BODY}**Als:** $AS_A\n"
+                    fi
+                    BODY="${BODY}**Möchte ich:** $I_WANT\n"
+                    if [ -n "$SO_THAT" ]; then
+                        BODY="${BODY}**Damit:** $SO_THAT\n"
+                    fi
+
+                    if [ -n "$ACCEPTANCE" ]; then
+                        BODY="${BODY}\n## ✅ Akzeptanzkriterien\n\n$ACCEPTANCE"
+                    fi
+
+                    if [ -n "$TASKS" ]; then
+                        BODY="${BODY}\n## 📋 Aufgaben\n\n$TASKS"
+                    fi
+
+                    echo "   > Erstelle Story: '$TITLE'"
+                    log "INFO: Erstelle User Story: '$TITLE'"
+
+                    # Issue erstellen mit Label "user-story"
+                    if printf "%b" "$BODY" | gh issue create \
+                      --title "$TITLE" \
+                      --body-file - \
+                      --assignee "@me" \
+                      --label "user-story" >> "$LOG_FILE" 2>&1; then
+                        CREATED=$((CREATED + 1))
+                        log "SUCCESS: User Story erstellt: '$TITLE'"
+                    else
+                        FAILED=$((FAILED + 1))
+                        log "ERROR: User Story konnte nicht erstellt werden: '$TITLE'"
+                        echo "   ⚠️  Fehler bei: '$TITLE' (siehe Log)"
+                    fi
+                fi
+
+                IN_STORY=0
+            fi
+            continue
+        fi
+
+        # Story-Felder parsen (nur wenn in Story)
+        if [ $IN_STORY -eq 1 ]; then
+            case "$line" in
+                "Als:"*)
+                    AS_A=$(echo "$line" | sed 's/^Als: *//')
+                    ;;
+                "Möchte ich:"*)
+                    I_WANT=$(echo "$line" | sed 's/^Möchte ich: *//')
+                    ;;
+                "Damit:"*)
+                    SO_THAT=$(echo "$line" | sed 's/^Damit: *//')
+                    ;;
+                "Priorität:"*)
+                    # Priorität wird ignoriert (nur für Menschen lesbar)
+                    ;;
+                "Akzeptanzkriterien:")
+                    CURRENT_SECTION="acceptance"
+                    ;;
+                "Aufgaben:")
+                    CURRENT_SECTION="tasks"
+                    ;;
+                "  - "*)
+                    # Eingerückte Liste
+                    ITEM=$(echo "$line" | sed 's/^  //')
+                    if [ "$CURRENT_SECTION" = "acceptance" ]; then
+                        ACCEPTANCE="${ACCEPTANCE}${ITEM}\\n"
+                    elif [ "$CURRENT_SECTION" = "tasks" ]; then
+                        TASKS="${TASKS}${ITEM}\\n"
+                    fi
+                    ;;
+            esac
+        fi
+    done < "$STORIES_FILE"
+
+    # Datei mit Template neu befüllen nur bei Erfolg
+    if [ $FAILED -eq 0 ] && [ $CREATED -gt 0 ]; then
+        cat > "$STORIES_FILE" << 'EOF'
+# 📖 User Stories Template (Deutsch!)
+#
+# Format:
+# ---
+# Als: [Rolle]
+# Möchte ich: [Wunsch/Feature]
+# Damit: [Begründung/Nutzen]
+# Akzeptanzkriterien:
+#   - [Kriterium 1]
+#   - [Kriterium 2]
+# Aufgaben:
+#   - [ ] Aufgabe 1
+#   - [ ] Aufgabe 2
+# ---
+#
+# Kommentare (Zeilen mit #) werden ignoriert und bleiben erhalten!
+#
+# Beispiel:
+# ---
+# Als: Benutzer
+# Möchte ich: mich sicher einloggen können
+# Damit: meine Daten geschützt sind
+# Akzeptanzkriterien:
+#   - Email + Passwort Login funktioniert
+#   - "Passwort vergessen" Link vorhanden
+#   - Fehlermeldung bei falschen Credentials
+# Aufgaben:
+#   - [ ] Login-Formular erstellen
+#   - [ ] Backend-Validierung
+#   - [ ] Fehlerbehandlung implementieren
+# ---
+EOF
+        log "INFO: stories.txt zurückgesetzt (Template wiederhergestellt)"
+        echo "✅ User Stories: $CREATED erstellt"
+    elif [ $FAILED -gt 0 ]; then
+        log "WARNING: stories.txt NICHT zurückgesetzt wegen Fehlern"
+        echo "   ⚠️  stories.txt wurde NICHT zurückgesetzt (Fehler aufgetreten)"
+    fi
+
+    TOTAL_CREATED=$((TOTAL_CREATED + CREATED))
+    TOTAL_FAILED=$((TOTAL_FAILED + FAILED))
+fi
+
+# ============================================
+# Zusammenfassung
+# ============================================
+if [ $TOTAL_CREATED -gt 0 ] || [ $TOTAL_FAILED -gt 0 ]; then
+    echo "------------------------------------------------"
+    echo "🎉 Gesamt: $TOTAL_CREATED Issues erstellt, $TOTAL_FAILED fehlgeschlagen"
+    log "INFO: Hook abgeschlossen - $TOTAL_CREATED erstellt, $TOTAL_FAILED fehlgeschlagen"
+else
+    log "INFO: Keine Todos oder Stories gefunden"
+fi
+
+exit 0
