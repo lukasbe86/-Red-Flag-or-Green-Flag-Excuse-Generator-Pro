@@ -1,0 +1,14 @@
+# EC2 / AWS — niemals committen
+tools/ec2/credentials.txt
+tools/ec2/credentials.ps1
+*.pem
+
+# Hook-Log
+logs/todo-hook.log
+
+# OS / Editor
+.DS_Store
+Thumbs.db
+*.swp
+.vscode/
+.idea/

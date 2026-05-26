@@ -59,6 +59,45 @@ denjenigen, der fragt.
 
 ---
 
+## EC2 Connect — Verbindung zur AWS-Instanz
+
+PowerShell-Tool für SSH-Verbindungen zur Techstarter-AWS-EC2-Instanz —
+übernommen aus Projekt 4.5. Kann auch mehrere Instanzen managen und legt
+den SSH-Alias passend in `~/.ssh/config` an.
+
+### Erstmal einrichten
+
+In `tools/ec2/connect-ec2.ps1` ist im `$instances`-Block eine TODO-Vorlage.
+Dort die echte Instance-ID, Region und den `.pem`-Dateinamen eintragen,
+sobald die Techstarter-AWS-Instanz für Projekt 5 steht.
+
+Voraussetzungen:
+
+- AWS CLI installiert (sonst bietet das Script die Installation per `winget` an)
+- SSH-Key (`.pem`) in `~/.ssh/`
+- AWS-Credentials — werden beim ersten Start interaktiv abgefragt
+  (Portal: <https://techstarter-sandboxes.awsapps.com/start/>)
+
+### Verwendung
+
+```powershell
+# Interaktives Menü
+.\tools\ec2\connect-ec2.ps1
+# oder Doppelklick auf tools/ec2/start-ec2.bat
+
+# Direkt
+.\tools\ec2\connect-ec2.ps1 -Action status
+.\tools\ec2\connect-ec2.ps1 -Action connect -Instance projekt5
+.\tools\ec2\connect-ec2.ps1 -Action stop    -Instance projekt5
+```
+
+Nach dem ersten Verbinden steht der SSH-Alias in `~/.ssh/config` — danach
+reicht `ssh projekt5` (Instanz muss laufen).
+
+Ausführliche Anleitung: [`tools/ec2/README.md`](tools/ec2/README.md).
+
+---
+
 ## Git-Hooks — Aufgaben automatisch als Issues anlegen
 
 Im Repo steckt ein Pre-Commit-Hook, der aus zwei Textdateien automatisch
