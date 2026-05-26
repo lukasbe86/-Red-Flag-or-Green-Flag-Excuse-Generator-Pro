@@ -10,9 +10,9 @@ model = genai.GenerativeModel("gemini-2.5-flash")
 ANALYZE_PROMPT = """Du bist ein Relationship-Coach und Verhaltensanalyst.
 Analysiere die Situation und antworte NUR mit JSON (kein Markdown, kein Text darum herum):
 {
-  "flag": "red" oder "green",
-  "score": Zahl von 1-10 (10 = extremste Ausprägung),
-  "reason": "kurze Begründung auf Deutsch (max. 2 Sätze)"
+    "flag": "red" oder "green",
+    "score": Zahl von 1-10 (10 = extremste Ausprägung),
+    "reason": "kurze Begründung auf Deutsch (max. 2 Sätze)"
 }"""
 
 async def analyze_situation(situation: str, tone: str) -> dict:
@@ -28,9 +28,9 @@ async def analyze_situation(situation: str, tone: str) -> dict:
 EXCUSE_PROMPT = """Du bist ein kreativer Entschuldigungs-Coach.
 Generiere für die Situation eine Entschuldigung und antworte NUR mit JSON (kein Markdown, kein Text darum herum):
 {
-  "excuse": "die Entschuldigung/Rechtfertigung (2-3 Sätze)",
-  "apology": "eine echte aufrichtige Entschuldigung (1-2 Sätze)",
-  "tip": "kurzer Tipp um die Situation zu verbessern (1 Satz)"
+    "excuse": "die Entschuldigung/Rechtfertigung (2-3 Sätze)",
+    "apology": "eine echte aufrichtige Entschuldigung (1-2 Sätze)",
+    "tip": "kurzer Tipp um die Situation zu verbessern (1 Satz)"
 }"""
 
 async def generate_excuse(situation: str, tone: str, target: str) -> dict:
