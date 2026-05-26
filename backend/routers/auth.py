@@ -7,19 +7,19 @@ router = APIRouter()
 # Benötigt: JWT, bcrypt, PostgreSQL User-Tabelle
 
 class RegisterRequest(BaseModel):
- email: str
- password: str
+    email: str
+    password: str
 
 class LoginRequest(BaseModel):
- email: str
- password: str
+    email: str
+    password: str
 
 @router.post("/register")
 def register(body: RegisterRequest):
- # TODO: User in DB speichern, Passwort hashen
- return {"message": "TODO: register"}
+    # TODO: User in DB speichern, Passwort hashen
+    return {"message": "TODO: register"}
 
 @router.post("/login")
 def login(body: LoginRequest):
- # TODO: User prüfen, JWT zurückgeben
- return {"message": "TODO: login", "access_token": "placeholder"}
+    # TODO: User prüfen, JWT zurückgeben
+    return {"message": "TODO: login", "access_token": "placeholder"}
