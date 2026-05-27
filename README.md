@@ -49,13 +49,35 @@ denjenigen, der fragt.
 
 ## Team
 
-| Name            | GitHub                                             |
-|-----------------|----------------------------------------------------|
-| Marina          | [@MFlame999](https://github.com/MFlame999)         |
-| David Vaupel    | [@MCCMDave](https://github.com/MCCMDave)           |
-| Lukas Behlau    | [@lukasbe86](https://github.com/lukasbe86)         |
-| Miguel Gil Vera | [@Zencey](https://github.com/Zencey)               |
-| Roman           | [@kokolores495](https://github.com/kokolores495)   |
+| Name            | Rolle        | GitHub                                             |
+|-----------------|--------------|----------------------------------------------------|
+| Marina          | Frontend     | [@MFlame999](https://github.com/MFlame999)         |
+| David Vaupel    | Maintainer   | [@MCCMDave](https://github.com/MCCMDave)           |
+| Lukas Behlau    | Backend      | [@lukasbe86](https://github.com/lukasbe86)         |
+| Miguel Gil Vera | AWS & Deploy | [@Zencey](https://github.com/Zencey)               |
+| Roman           | CI/CD        | [@kokolores495](https://github.com/kokolores495)   |
+
+---
+
+## Workflow
+
+`main` bleibt unberührt — direkte Pushes finden nicht statt. Gearbeitet
+wird in **Feature-Branches**, die per Pull Request gegen `develop` gemergt
+werden. Der Maintainer macht den Release-Merge `develop` → `main`.
+
+Branch-Namensschema:
+
+- `feat/<thema>` — neue Funktionen
+- `fix/<thema>` — Bugfixes
+- `docs/<thema>` — reine Dokumentations-Änderungen
+- `refactor/<thema>` — Umbauten ohne Verhaltensänderung
+
+**Hinweis zur technischen Absicherung:** Branch-Protection-Rules sind für
+Private Repos auf dem Free-Plan nicht verfügbar (GitHub-Limitierung). Die
+Regel „kein direkter Push auf `main`" ist deshalb aktuell Team-Disziplin
+statt erzwungener Regel. Sobald das Repo Public ist oder auf einem
+Pro-Plan läuft, wird die Regel als Branch-Protection bzw. Ruleset
+nachgezogen.
 
 ---
 
@@ -157,4 +179,6 @@ Ausführliche Anleitung samt Troubleshooting: [`tools/hooks/SETUP.md`](tools/hoo
 
 ## Status
 
-🚧 Projekt-Setup — Tech-Stack und Architektur werden noch festgelegt.
+🚧 Projekt-Setup — Architektur und Workflow stehen, Marina hat den ersten
+Code-Scaffold beigesteuert (Branch `preview/grundgeruest`), Lukas hat
+das Backend-Grundgerüst gepusht (PR #2). Konsolidierung in `develop` läuft.
