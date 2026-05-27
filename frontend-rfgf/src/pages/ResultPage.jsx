@@ -1,51 +1,35 @@
 import { useState } from 'react'
 import { useLocation, useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { excuseService } from '../services/api'
 import ToneSelector from '../components/ui/ToneSelector'
+import { TARGETS, chipStyle } from '../utils/shared'
 
 export default function ResultPage() {
   const { state } = useLocation()
   const navigate  = useNavigate()
 
-  const [showExcuse, setShowExcuse]   = useState(false)
-  const [excuseTone, setExcuseTone]   = useState('direkt')
+  const [showExcuse, setShowExcuse]     = useState(false)
+  const [excuseTone, setExcuseTone]     = useState('direkt')
   const [excuseTarget, setExcuseTarget] = useState('partner')
-  const [excuse, setExcuse]           = useState(null)
-  const [loading, setLoading]         = useState(false)
+  const [excuse, setExcuse]             = useState(null)
+  const [loading, setLoading]           = useState(false)
 
   if (!state?.result) { navigate('/'); return null }
 
   const { result, situation } = state
   const isRed = result.flag === 'red'
 
-  const TARGETS = [
-    { value: 'partner', label: 'Partner/in' },
-    { value: 'chef',    label: 'Chef/in' },
-    { value: 'freunde', label: 'Freunde' },
-    { value: 'eltern',  label: 'Eltern' },
-  ]
-
   async function generateExcuse() {
     setLoading(true)
     try {
-      const res = await axios.post('/api/excuse/', { situation, tone: excuseTone, target: excuseTarget })
-      setExcuse(res.data)
+      const data = await excuseService.generate(situation, excuseTone, excuseTarget)
+      setExcuse(data)
     } catch {
       alert('Fehler beim Generieren. Nochmal versuchen.')
     } finally {
       setLoading(false)
     }
   }
-
-  const chipStyle = (active) => ({
-    padding: '5px 14px', borderRadius: '999px', fontSize: '0.8rem',
-    fontFamily: 'inherit', fontWeight: active ? 700 : 400,
-    border: '1.5px solid', cursor: 'pointer',
-    background: active ? '#00E676' : 'transparent',
-    borderColor: active ? '#00E676' : '#222',
-    color: active ? '#000' : '#444',
-    transition: 'transform 0.15s',
-  })
 
   return (
     <div style={{ maxWidth: '680px', margin: '0 auto', paddingTop: '3rem' }}>

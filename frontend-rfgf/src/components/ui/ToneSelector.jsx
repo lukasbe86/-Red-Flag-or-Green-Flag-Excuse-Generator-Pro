@@ -1,4 +1,4 @@
-import { useState, useCallback } from 'react'
+import { useCallback } from 'react'
 
 const TONE_CONFIG = {
   direkt: {
@@ -37,63 +37,49 @@ function spawnParticles(particles, color, originX, originY) {
     setTimeout(() => {
       const el = document.createElement('div')
       el.textContent = particles[Math.floor(Math.random() * particles.length)]
-      el.style.cssText = `
-        position: fixed;
-        pointer-events: none;
-        user-select: none;
-        z-index: 9999;
-        font-size: ${14 + Math.random() * 10}px;
-        color: ${color};
-        left: ${originX}px;
-        top: ${originY}px;
-        animation: rfgf-float 0.9s ease-out forwards;
-      `
-      const angle  = (Math.random() * 260 - 130) * (Math.PI / 180)
-      const dist   = 60 + Math.random() * 80
-      const tx     = Math.cos(angle) * dist
-      const ty     = Math.sin(angle) * dist - 20
-      const rot    = Math.random() * 120 - 60
 
-      if (!document.getElementById('rfgf-particle-style')) {
-        const style = document.createElement('style')
-        style.id = 'rfgf-particle-style'
-        style.textContent = `
-          @keyframes rfgf-float {
-            0%   { opacity: 1; transform: translate(0,0) scale(1) rotate(0deg); }
-            100% { opacity: 0; transform: translate(${tx}px,${ty}px) scale(0.4) rotate(${rot}deg); }
-          }
-        `
-        document.head.appendChild(style)
-      }
+      const angle = (Math.random() * 260 - 130) * (Math.PI / 180)
+      const dist  = 60 + Math.random() * 80
+      const tx    = Math.cos(angle) * dist
+      const ty    = Math.sin(angle) * dist - 20
+      const rot   = Math.random() * 120 - 60
 
-      // Individual keyframe per particle
-      const uid = Math.random().toString(36).slice(2)
-      const kfStyle = document.createElement('style')
-      kfStyle.textContent = `
-        @keyframes rfgf-float-${uid} {
-          0%   { opacity: 1; transform: translate(0,0) scale(1) rotate(0deg); }
-          100% { opacity: 0; transform: translate(${tx}px,${ty}px) scale(0.4) rotate(${rot}deg); }
-        }
-      `
-      document.head.appendChild(kfStyle)
-      el.style.animation = `rfgf-float-${uid} 0.9s ease-out forwards`
+      Object.assign(el.style, {
+        position: 'fixed',
+        pointerEvents: 'none',
+        userSelect: 'none',
+        zIndex: '9999',
+        fontSize: `${14 + Math.random() * 10}px`,
+        color,
+        left: `${originX}px`,
+        top: `${originY}px`,
+      })
 
       document.body.appendChild(el)
-      setTimeout(() => { el.remove(); kfStyle.remove() }, 950)
+
+      el.animate(
+        [
+          { opacity: 1, transform: 'translate(0,0) scale(1) rotate(0deg)' },
+          { opacity: 0, transform: `translate(${tx}px,${ty}px) scale(0.4) rotate(${rot}deg)` },
+        ],
+        { duration: 900, easing: 'ease-out', fill: 'forwards' }
+      ).onfinish = () => el.remove()
     }, i * 45)
   }
 }
 
 function shakeElement(el) {
-  const keyframes = [
-    { transform: 'translate(0,0)' },
-    { transform: 'translate(-3px,1px)' },
-    { transform: 'translate(3px,-1px)' },
-    { transform: 'translate(-2px,2px)' },
-    { transform: 'translate(2px,-2px)' },
-    { transform: 'translate(0,0)' },
-  ]
-  el.animate(keyframes, { duration: 350, easing: 'ease' })
+  el.animate(
+    [
+      { transform: 'translate(0,0)' },
+      { transform: 'translate(-3px,1px)' },
+      { transform: 'translate(3px,-1px)' },
+      { transform: 'translate(-2px,2px)' },
+      { transform: 'translate(2px,-2px)' },
+      { transform: 'translate(0,0)' },
+    ],
+    { duration: 350, easing: 'ease' }
+  )
 }
 
 export default function ToneSelector({ value, onChange, tones, containerRef }) {

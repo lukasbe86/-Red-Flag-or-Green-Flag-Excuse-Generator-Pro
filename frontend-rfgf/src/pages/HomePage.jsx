@@ -1,6 +1,6 @@
 import { useState, useRef } from 'react'
 import { useNavigate } from 'react-router-dom'
-import axios from 'axios'
+import { analyzeService } from '../services/api'
 import ToneSelector from '../components/ui/ToneSelector'
 
 export default function HomePage() {
@@ -15,8 +15,8 @@ export default function HomePage() {
     if (!situation.trim()) return
     setLoading(true); setError(null)
     try {
-      const res = await axios.post('/api/analyze/', { situation, tone })
-      navigate('/result', { state: { result: res.data, situation, tone } })
+      const result = await analyzeService.analyze(situation, tone)
+      navigate('/result', { state: { result, situation, tone } })
     } catch {
       setError('Analyse fehlgeschlagen. Nochmal versuchen.')
     } finally {

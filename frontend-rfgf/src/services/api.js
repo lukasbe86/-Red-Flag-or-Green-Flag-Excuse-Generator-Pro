@@ -5,7 +5,6 @@ const api = axios.create({
  headers: { 'Content-Type': 'application/json' }
 })
 
-// JWT Token automatisch mitschicken
 api.interceptors.request.use(config => {
  const token = localStorage.getItem('access_token')
  if (token) config.headers.Authorization = `Bearer ${token}`
@@ -14,7 +13,12 @@ api.interceptors.request.use(config => {
 
 export const analyzeService = {
  analyze: (situation, tone) =>
- api.post('/analyze/', { situation, tone }).then(r => r.data)
+  api.post('/analyze/', { situation, tone }).then(r => r.data)
+}
+
+export const excuseService = {
+ generate: (situation, tone, target) =>
+  api.post('/excuse/', { situation, tone, target }).then(r => r.data)
 }
 
 export const authService = {

@@ -37,7 +37,7 @@ export default function ExcuseResultPage() {
       </div>
 
       {/* Tipp */}
-      <div style={plain.base} onMouseEnter={plain.enter} onMouseLeave={plain.leave} style={{ ...plain.base, marginBottom: '1.5rem' }}>
+      <div style={{ ...plain.base, marginBottom: '1.5rem' }} onMouseEnter={plain.enter} onMouseLeave={plain.leave}>
         <div style={{ fontSize: '0.7rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Tipp</div>
         <p style={{ margin: 0, color: '#ccc', lineHeight: 1.6 }}>{result.tip}</p>
       </div>
