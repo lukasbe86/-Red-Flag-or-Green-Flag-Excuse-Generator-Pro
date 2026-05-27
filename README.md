@@ -1,9 +1,34 @@
-# Projekt 5 — Excuse Generator Pro & Red Flag or Green Flag?
+# Projekt 5 — Red Flag or Green Flag? & Excuse Generator Pro
 
-Ein zweigeteiltes KI-Projekt rund um zwischenmenschliche Situationen. In
-beiden Teilen wird eine Situation beschrieben — und die KI liefert etwas
-Konkretes zurück: einmal eine fertige Ausrede zum direkten Verschicken,
-einmal ein ehrliches Verdict, über das anschließend die Community abstimmt.
+KI-gestützte Web-App rund um zwischenmenschliche Situationen: einmal hilft
+die KI beim ehrlichen Verdict („Red Flag oder Green Flag?"), einmal beim
+eleganten Davonkommen („Excuse Generator"). Die User-Eingabe ist beide
+Male dieselbe Form — eine Situation beschreiben — und die KI liefert
+etwas Konkretes zurück: Bewertung samt Community-Vote oder eine fertige
+Ausrede zum Verschicken.
+
+**Techstarter · Kurs 25-06 · Abschlussprojekt**
+
+---
+
+## 🔴 Red Flag or Green Flag?
+
+Eine Situation beschreiben — Beziehung, Freundschaft, Job, was auch immer.
+Die KI analysiert sie und gibt ein klares Verdict:
+
+- 🔴 **Red Flag**
+- 🟡 **Yellow Flag**
+- 🟢 **Green Flag**
+
+— jeweils mit Begründung, warum.
+
+Danach landet der Post **anonym** in der Community: andere stimmen ab, ob
+sie zustimmen. Am Ende wird sichtbar, wie viele Menschen den Verdacht
+teilen — oder ob hier jemand überreagiert.
+
+**Der Twist:** Es lässt sich auch die Gegenseite eingeben — „mein Partner
+sagt das über mich, bin ich ein Red Flag?". Dann richtet die App eben über
+denjenigen, der fragt.
 
 ---
 
@@ -26,24 +51,17 @@ Situation funktioniert.
 
 ---
 
-## 🔴 Red Flag or Green Flag?
+## Tech Stack
 
-Eine Situation beschreiben — Beziehung, Freundschaft, Job, was auch immer.
-Die KI analysiert sie und gibt ein klares Verdict:
-
-- 🔴 **Red Flag**
-- 🟡 **Yellow Flag**
-- 🟢 **Green Flag**
-
-— jeweils mit Begründung, warum.
-
-Danach landet der Post **anonym** in der Community: andere stimmen ab, ob
-sie zustimmen. Am Ende wird sichtbar, wie viele Menschen den Verdacht
-teilen — oder ob hier jemand überreagiert.
-
-**Der Twist:** Es lässt sich auch die Gegenseite eingeben — „mein Partner
-sagt das über mich, bin ich ein Red Flag?". Dann richtet die App eben über
-denjenigen, der fragt.
+| Schicht    | Technologie                                    |
+|------------|------------------------------------------------|
+| Frontend   | React (Vite) + Tailwind CSS + React Router     |
+| Backend    | FastAPI (Python) + Pydantic                    |
+| KI         | Gemini 2.5 Flash (Google AI)                   |
+| Datenbank  | PostgreSQL                                     |
+| Auth       | JWT + Bcrypt                                   |
+| DevOps     | Docker + docker-compose + GitHub Actions       |
+| AWS        | EC2 (t3.micro) · S3 + CloudFront               |
 
 ---
 
@@ -78,6 +96,49 @@ Regel „kein direkter Push auf `main`" ist deshalb aktuell Team-Disziplin
 statt erzwungener Regel. Sobald das Repo Public ist oder auf einem
 Pro-Plan läuft, wird die Regel als Branch-Protection bzw. Ruleset
 nachgezogen.
+
+---
+
+## Setup
+
+### Voraussetzungen
+
+- Python 3.12+
+- Node.js 20+
+- Docker + docker-compose
+- Google AI API Key (<https://aistudio.google.com>)
+
+### Option A: Docker
+
+```bash
+cp backend/.env.example backend/.env
+# backend/.env: GEMINI_API_KEY eintragen
+
+docker-compose up --build
+```
+
+| Service   | URL                        |
+|-----------|----------------------------|
+| Frontend  | http://localhost:80        |
+| Backend   | http://localhost:8000      |
+| API Docs  | http://localhost:8000/docs |
+
+### Option B: Manuell
+
+```powershell
+# Terminal 1 — Backend
+cd backend
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn main:app --reload
+
+# Terminal 2 — Frontend
+cd frontend-rfgf
+npm install
+npm run dev
+```
 
 ---
 
@@ -177,8 +238,25 @@ Ausführliche Anleitung samt Troubleshooting: [`tools/hooks/SETUP.md`](tools/hoo
 
 ---
 
+## MVP-Checkliste
+
+- [x] Projektstruktur
+- [x] Backend-Endpoints (analyze + excuse)
+- [x] Gemini 2.5 Flash Integration
+- [x] Frontend mit React/Vite
+- [x] ToneSelector mit Animationen
+- [x] Hover-Effekte durchgängig
+- [x] Docker-Setup
+- [ ] PostgreSQL-Datenbankmodelle
+- [ ] User-Auth (JWT)
+- [ ] History
+- [ ] GitHub-Actions-CI/CD
+- [ ] AWS-EC2-Deployment
+
+---
+
 ## Status
 
-🚧 Projekt-Setup — Architektur und Workflow stehen, Marina hat den ersten
-Code-Scaffold beigesteuert (Branch `preview/grundgeruest`), Lukas hat
-das Backend-Grundgerüst gepusht (PR #2). Konsolidierung in `develop` läuft.
+🚧 Architektur und Workflow stehen. Marinas Code-Scaffold und Lukas'
+Backend-Setup sind in `develop` integriert. Als Nächstes: Auth, History,
+CI/CD-Pipeline, AWS-Deploy.
