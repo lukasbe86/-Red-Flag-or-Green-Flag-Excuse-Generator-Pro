@@ -2,6 +2,11 @@ from fastapi import FastAPI, HTTPException
 from fastapi.middleware.cors import CORSMiddleware
 from app.schemas import AnalyzeRequest, AnalyzeResponse, ExcuseRequest, ExcuseResponse
 from app.services.gemini import generate_verdict, generate_excuse_pro
+from app.database import engine
+import app.models as models
+
+# Erstellt alle Tabellen in der Datenbank automatisch beim App-Start
+models.Base.metadata.create_all(bind=engine)
 
 app = FastAPI(
     title="Red Flag / Green Flag & Excuse Generator API",
