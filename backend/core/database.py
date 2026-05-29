@@ -1,7 +1,7 @@
 # Datei: app/database.py
 from sqlalchemy import create_engine
 from sqlalchemy.orm import declarative_base, sessionmaker
-from app.config import settings
+from core.config import settings
 
 # Verbindungspool erstellen
 engine = create_engine(settings.database_url)

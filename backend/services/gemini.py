@@ -1,10 +1,10 @@
 from google import genai
 from google.genai import types
-from app.config import settings
-from app.schemas import AnalyzeResponse, ExcuseResponse
+from core.config import settings
+from schemas.schemas import AnalyzeResponse, ExcuseResponse
 
 # Client mit dem Key aus der Config initialisieren
-client = genai.Client(api_key=settings.gemini_api_key)
+client = genai.Client(api_key=settings.GEMINI_API_KEY)
 
 async def generate_verdict(situation: str, tone: str) -> AnalyzeResponse:
     prompt = f"""

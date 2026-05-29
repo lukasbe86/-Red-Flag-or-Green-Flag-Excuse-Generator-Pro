@@ -1,6 +1,6 @@
 from fastapi import APIRouter, HTTPException
 from pydantic import BaseModel
-from services.claude_service import generate_excuse
+from services.gemini import generate_excuse_pro
 
 router = APIRouter()
 
@@ -20,5 +20,5 @@ async def create_excuse(request: ExcuseRequest):
         raise HTTPException(status_code=400, detail="Situation darf nicht leer sein")
     if len(request.situation) > 1000:
         raise HTTPException(status_code=400, detail="Situation zu lang (max. 1000 Zeichen)")
-    result = await generate_excuse(request.situation, request.tone, request.target)
+    result = await generate_excuse_pro(request.situation, request.tone, request.target)
     return result
