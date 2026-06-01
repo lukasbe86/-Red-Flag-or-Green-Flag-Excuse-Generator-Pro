@@ -1,24 +1,14 @@
 from fastapi import APIRouter, HTTPException
-from pydantic import BaseModel
-from services.claude_service import analyze_situation
+from services.gemini import generate_verdict
+from schemas.schemas import AnalyzeRequest, AnalyzeResponse
 
 router = APIRouter()
-
-class AnalyzeRequest(BaseModel):
-    situation: str
-    tone: str = "ehrlich" # ehrlich | emotional | formell | humorvoll
-
-class AnalyzeResponse(BaseModel):
-    flag: str # "red" | "green"
-    score: int # 1-10
-    reason: str
-    excuse: str | None = None
 
 @router.post("/", response_model=AnalyzeResponse)
 async def analyze(request: AnalyzeRequest):
     if not request.situation.strip():
-    raise HTTPException(status_code=400, detail="Situation darf nicht leer sein")
+        raise HTTPException(status_code=400, detail="Situation darf nicht leer sein")
     if len(request.situation) > 1000:
-    raise HTTPException(status_code=400, detail="Situation zu lang (max. 1000 Zeichen)")
-    result = await analyze_situation(request.situation, request.tone)
+        raise HTTPException(status_code=400, detail="Situation zu lang (max. 1000 Zeichen)")
+    result = await generate_verdict(request.situation, request.tone)
     return result

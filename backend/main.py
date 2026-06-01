@@ -1,6 +1,10 @@
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from routers import analyze, auth, history, excuse
+from core.database import engine
+import models
+
+models.Base.metadata.create_all(bind=engine) # Erstellt alle Tabellen in der Datenbank automatisch beim App-Start
 
 app = FastAPI(title="Red Flag Green Flag + Excuse App — Shared API", version="1.0.0")
 

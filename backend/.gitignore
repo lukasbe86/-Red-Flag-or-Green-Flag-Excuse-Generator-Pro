@@ -1,45 +1,27 @@
-# --- Sensible Daten & Umgebungsvariablen ---
-.env
-.env.local
-.env.*.local
-*.env
-auth_secrets/*
+# ==============================================================================
+# PROJEKT 5 - BACKEND GITIGNORE (Dateien, die nicht zu GitHub hochgeladen werden)
+# ==============================================================================
 
-# --- Python / FastAPI / Backend ---
-__pycache__/
-*.py[cod]
-*$py.class
-.pytest_cache/
-.htmlcov/
-.tox/
-.coverage
-.cache
-backend/venv/
+# Virtuelle Python-Umgebung
 venv/
-ENV/
+.venv/
 env/
+ENV/
 
-# --- Node.js / Frontends ---
-node_modules/
-/dist
-/build
-.npm
-/out
-.eslintcache
+# Geheimnisse und API-Schlüssel
+.env
+.env.production
+*.pem
+*.key
 
-# --- Datenbanken & Docker (Lokal) ---
-.docker/
-postgres_data/ 
-*.db
-*.sqlite3
+# Python Cache-Dateien
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
 
-# --- Betriebssysteme & Editoren ---
+# Systemdateien
 .DS_Store
 Thumbs.db
-.vscode/
-.idea/
-*.suo
-*.ntvs*
-*.njsproj
-*.sln
-*.swp
