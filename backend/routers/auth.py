@@ -4,7 +4,7 @@ from sqlalchemy.orm import Session
 import jwt
 from datetime import datetime, timedelta
 from passlib.context import CryptContext
-from fastapi.security import OAuth2PasswordBearer
+from fastapi.security import OAuth2PasswordRequestForm, OAuth2PasswordBearer
 
 # Importe aus bestehender Projektstruktur
 from core.database import get_db 
@@ -17,8 +17,8 @@ SECRET_KEY = "SUPER_GEHEIMES_PROJEKT_SCHLUESSEL_DING"
 ALGORITHM = "HS256"
 ACCESS_TOKEN_EXPIRE_MINUTES = 60
 
-pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto")
-oauth2_scheme = OAuth2PasswordBearer(tokenUrl="auth/login", auto_error=False)
+pwd_context = CryptContext(schemes=["bcrypt"], deprecated="auto", bcrypt__handle__backend="bcrypt")
+oauth2_scheme = OAuth2PasswordBearer(tokenUrl="api/auth/login", auto_error=False)
 
 # Pydantic Schemas
 class RegisterRequest(BaseModel):
@@ -31,7 +31,7 @@ class LoginRequest(BaseModel):
 
 # --- Hilfsfunktionen für Passwörter und Tokens ---
 def hash_password(password: str) -> str:
-    return pwd_context.hash(password)
+    return pwd_context.hash(str(password))
 
 def verify_password(plain_password: str, hashed_password: str) -> bool:
     return pwd_context.verify(plain_password, hashed_password)
@@ -78,8 +78,9 @@ def register(body: RegisterRequest, db: Session = Depends(get_db)):
 
 
 @router.post("/login")
-def login(body: LoginRequest, db: Session = Depends(get_db)):
-    user = db.query(User).filter(User.email == body.email).first()
+def login(body: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
+    # Das Formular nutzt intern immer '.username' (da landet deine E-Mail)
+    user = db.query(User).filter(User.email == body.username).first()
     if not user or not verify_password(body.password, user.hashed_password):
         raise HTTPException(
             status_code=status.HTTP_401_UNAUTHORIZED,
