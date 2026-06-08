@@ -1,28 +1,13 @@
-# Projekt 5 — Excuse Generator Pro & Red Flag or Green Flag?
+# Projekt 5 — Red Flag or Green Flag? & Excuse Generator Pro
 
-Ein zweigeteiltes KI-Projekt rund um zwischenmenschliche Situationen. In
-beiden Teilen wird eine Situation beschrieben — und die KI liefert etwas
-Konkretes zurück: einmal eine fertige Ausrede zum direkten Verschicken,
-einmal ein ehrliches Verdict, über das anschließend die Community abstimmt.
+KI-gestützte Web-App rund um zwischenmenschliche Situationen: einmal hilft
+die KI beim ehrlichen Verdict („Red Flag oder Green Flag?"), einmal beim
+eleganten Davonkommen („Excuse Generator"). Die User-Eingabe ist beide
+Male dieselbe Form — eine Situation beschreiben — und die KI liefert
+etwas Konkretes zurück: Bewertung samt Community-Vote oder eine fertige
+Ausrede zum Verschicken.
 
----
-
-## 🎭 Excuse Generator Pro
-
-Einen Termin verpasst, zu spät dran, etwas vergessen — oder einfach keine
-Lust hinzugehen.
-
-So funktioniert's:
-
-- **Situation eingeben** — was ist passiert (oder soll „passiert" sein).
-- **Empfänger wählen** — Chef, Partner, Freund oder Familie. Der Ton passt
-  sich entsprechend an.
-- **Dreistigkeits-Grad einstellen** — von *absolut glaubwürdig* bis
-  *komplett absurd*.
-
-Die KI generiert eine fertige, detaillierte Ausrede zum direkten Kopieren
-und Verschicken — plus eine kurze Begründung, **warum** sie in genau dieser
-Situation funktioniert.
+**Techstarter · Kurs 25-06 · Abschlussprojekt**
 
 ---
 
@@ -47,15 +32,113 @@ denjenigen, der fragt.
 
 ---
 
+## 🎭 Excuse Generator Pro
+
+Einen Termin verpasst, zu spät dran, etwas vergessen — oder einfach keine
+Lust hinzugehen.
+
+So funktioniert's:
+
+- **Situation eingeben** — was ist passiert (oder soll „passiert" sein).
+- **Empfänger wählen** — Chef, Partner, Freund oder Familie. Der Ton passt
+  sich entsprechend an.
+- **Dreistigkeits-Grad einstellen** — von *absolut glaubwürdig* bis
+  *komplett absurd*.
+
+Die KI generiert eine fertige, detaillierte Ausrede zum direkten Kopieren
+und Verschicken — plus eine kurze Begründung, **warum** sie in genau dieser
+Situation funktioniert.
+
+---
+
+## Tech Stack
+
+| Schicht    | Technologie                                    |
+|------------|------------------------------------------------|
+| Frontend   | React (Vite) + Tailwind CSS + React Router     |
+| Backend    | FastAPI (Python) + Pydantic                    |
+| KI         | Gemini 2.5 Flash (Google AI)                   |
+| Datenbank  | PostgreSQL                                     |
+| Auth       | JWT + Bcrypt                                   |
+| DevOps     | Docker + docker-compose + GitHub Actions       |
+| AWS        | EC2 (t3.micro) · S3 + CloudFront               |
+
+---
+
 ## Team
 
-| Name            | GitHub                                             |
-|-----------------|----------------------------------------------------|
-| Marina          | [@MFlame999](https://github.com/MFlame999)         |
-| David Vaupel    | [@MCCMDave](https://github.com/MCCMDave)           |
-| Lukas Behlau    | [@lukasbe86](https://github.com/lukasbe86)         |
-| Miguel Gil Vera | [@Zencey](https://github.com/Zencey)               |
-| Roman           | [@kokolores495](https://github.com/kokolores495)   |
+| Name            | Rolle        | GitHub                                             |
+|-----------------|--------------|----------------------------------------------------|
+| Marina          | Frontend     | [@MFlame999](https://github.com/MFlame999)         |
+| David Vaupel    | Maintainer   | [@MCCMDave](https://github.com/MCCMDave)           |
+| Lukas Behlau    | Backend      | [@lukasbe86](https://github.com/lukasbe86)         |
+| Miguel Gil Vera | AWS & Deploy | [@Zencey](https://github.com/Zencey)               |
+| Roman           | CI/CD        | [@kokolores495](https://github.com/kokolores495)   |
+
+---
+
+## Workflow
+
+`main` bleibt unberührt — direkte Pushes finden nicht statt. Gearbeitet
+wird in **Feature-Branches**, die per Pull Request gegen `develop` gemergt
+werden. Der Maintainer macht den Release-Merge `develop` → `main`.
+
+Branch-Namensschema:
+
+- `feat/<thema>` — neue Funktionen
+- `fix/<thema>` — Bugfixes
+- `docs/<thema>` — reine Dokumentations-Änderungen
+- `refactor/<thema>` — Umbauten ohne Verhaltensänderung
+
+**Hinweis zur technischen Absicherung:** Branch-Protection-Rules sind für
+Private Repos auf dem Free-Plan nicht verfügbar (GitHub-Limitierung). Die
+Regel „kein direkter Push auf `main`" ist deshalb aktuell Team-Disziplin
+statt erzwungener Regel. Sobald das Repo Public ist oder auf einem
+Pro-Plan läuft, wird die Regel als Branch-Protection bzw. Ruleset
+nachgezogen.
+
+---
+
+## Setup
+
+### Voraussetzungen
+
+- Python 3.12+
+- Node.js 20+
+- Docker + docker-compose
+- Google AI API Key (<https://aistudio.google.com>)
+
+### Option A: Docker
+
+```bash
+cp backend/.env.example backend/.env
+# backend/.env: GEMINI_API_KEY eintragen
+
+docker-compose up --build
+```
+
+| Service   | URL                        |
+|-----------|----------------------------|
+| Frontend  | http://localhost:80        |
+| Backend   | http://localhost:8000      |
+| API Docs  | http://localhost:8000/docs |
+
+### Option B: Manuell
+
+```powershell
+# Terminal 1 — Backend
+cd backend
+python -m venv venv
+.\venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env
+uvicorn main:app --reload
+
+# Terminal 2 — Frontend
+cd frontend-rfgf
+npm install
+npm run dev
+```
 
 ---
 
@@ -155,6 +238,25 @@ Ausführliche Anleitung samt Troubleshooting: [`tools/hooks/SETUP.md`](tools/hoo
 
 ---
 
+## MVP-Checkliste
+
+- [x] Projektstruktur
+- [x] Backend-Endpoints (analyze + excuse)
+- [x] Gemini 2.5 Flash Integration
+- [x] Frontend mit React/Vite
+- [x] ToneSelector mit Animationen
+- [x] Hover-Effekte durchgängig
+- [x] Docker-Setup
+- [ ] PostgreSQL-Datenbankmodelle
+- [ ] User-Auth (JWT)
+- [ ] History
+- [ ] GitHub-Actions-CI/CD
+- [ ] AWS-EC2-Deployment
+
+---
+
 ## Status
 
-🚧 Projekt-Setup — Tech-Stack und Architektur werden noch festgelegt.
+🚧 Architektur und Workflow stehen. Marinas Code-Scaffold und Lukas'
+Backend-Setup sind in `develop` integriert. Als Nächstes: Auth, History,
+CI/CD-Pipeline, AWS-Deploy.

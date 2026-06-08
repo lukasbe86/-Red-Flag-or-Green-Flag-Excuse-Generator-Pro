@@ -1,0 +1,27 @@
+# ==============================================================================
+# PROJEKT 5 - BACKEND GITIGNORE (Dateien, die nicht zu GitHub hochgeladen werden)
+# ==============================================================================
+
+# Virtuelle Python-Umgebung
+venv/
+.venv/
+env/
+ENV/
+
+# Geheimnisse und API-Schlüssel
+.env
+.env.production
+*.pem
+*.key
+
+# Python Cache-Dateien
+__pycache__/
+*.pyc
+*.pyo
+*.pyd
+.pytest_cache/
+.mypy_cache/
+
+# Systemdateien
+.DS_Store
+Thumbs.db

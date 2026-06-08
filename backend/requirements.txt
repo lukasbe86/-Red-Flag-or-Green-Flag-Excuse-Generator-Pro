@@ -1,0 +1,27 @@
+# ==============================================================================
+# PROJEKT 5 - BACKEND DEPENDENCIES (Benötigte Python-Pakete)
+# Installation: pip install -r requirements.txt
+# ==============================================================================
+
+# Webserver und API-Framework
+fastapi==0.115.0
+uvicorn[standard]==0.30.6
+
+# Datenvalidierung und Einstellungen
+pydantic==2.9.2
+pydantic-settings==2.6.0
+
+# Google Gemini KI-Schnittstellen
+google-genai>=0.1.1
+google-generativeai==0.8.3
+
+# Authentifizierung & Sicherheit (Marinas Code)
+python-jose[cryptography]==3.3.0
+passlib[bcrypt]==1.7.4
+
+# Laden von Umgebungsvariablen (.env)
+python-dotenv==1.0.1
+
+# Datenbank-Anbindung
+sqlalchemy==2.0.36
+psycopg2-binary==2.9.10
