@@ -28,33 +28,35 @@ export default function ExcusePage() {
 
   return (
     <div ref={containerRef} style={{ maxWidth: '680px', margin: '0 auto', paddingTop: '3rem' }}>
-      <div style={{ marginBottom: '1.5rem' }}>
-        <span style={{ display: 'inline-block', background: '#FFD600', color: '#000', fontSize: '0.7rem', fontWeight: 700, fontFamily: 'Space Mono, monospace', padding: '2px 8px', borderRadius: '4px', marginBottom: '8px' }}>
+
+      <div className="anim-0" style={{ marginBottom: '1.75rem' }}>
+        <span style={{ display: 'inline-block', background: 'var(--yellow)', color: '#000', fontSize: '0.7rem', fontWeight: 700, fontFamily: 'Space Mono, monospace', padding: '2px 10px', borderRadius: '4px', marginBottom: '10px' }}>
           EXCUSE
         </span>
-        <h1 style={{ fontSize: '2.5rem', fontWeight: 800, lineHeight: 1.1, marginBottom: '0.4rem', color: '#fff' }}>
+        <h1 style={{ fontSize: 'clamp(2rem, 5vw, 2.8rem)', fontWeight: 800, lineHeight: 1.1, marginBottom: '0.5rem', color: 'var(--text)' }}>
           Was hast du<br />diesmal angestellt?
         </h1>
-        <p style={{ color: '#555', fontSize: '0.95rem' }}>
-          Keine Ausreden — wir schreiben sie fuer dich.
+        <p style={{ color: 'var(--muted)', fontSize: '0.95rem' }}>
+          Keine Ausreden — wir schreiben sie für dich.
         </p>
       </div>
 
-      <textarea
-        value={situation}
-        onChange={e => setSituation(e.target.value)}
-        maxLength={1000} rows={5}
-        placeholder="z.B. Hab das Treffen vergessen, Handy war lautlos und ich hab einfach... geschlafen."
-        style={{ width: '100%', background: '#111', border: '1px solid #222', borderRadius: '8px', padding: '1rem', color: '#ccc', fontSize: '1rem', fontFamily: 'inherit', resize: 'vertical', outline: 'none', transition: 'border-color 0.2s' }}
-        onFocus={e => e.target.style.borderColor='#444'}
-        onBlur={e  => e.target.style.borderColor='#222'}
-      />
-      <div style={{ color: '#333', fontSize: '0.75rem', textAlign: 'right', marginTop: '0.25rem', marginBottom: '1.25rem', fontFamily: 'Space Mono, monospace' }}>
-        {situation.length}/1000
+      <div className="anim-1">
+        <textarea
+          value={situation}
+          onChange={e => setSituation(e.target.value)}
+          maxLength={1000}
+          rows={5}
+          placeholder="z.B. Hab das Treffen vergessen, Handy war lautlos und ich hab einfach... geschlafen."
+          className="textarea-field input-field-yellow"
+        />
+        <div style={{ color: situation.length > 800 ? 'var(--yellow)' : 'var(--muted)', fontSize: '0.75rem', textAlign: 'right', marginTop: '0.3rem', marginBottom: '1.25rem', fontFamily: 'Space Mono, monospace', transition: 'color 0.2s' }}>
+          {situation.length}/1000
+        </div>
       </div>
 
-      <div style={{ marginBottom: '1.25rem' }}>
-        <div style={{ fontSize: '0.7rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '8px' }}>An wen?</div>
+      <div className="anim-2" style={{ marginBottom: '1.25rem' }}>
+        <div style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '10px' }}>An wen?</div>
         <div style={{ display: 'flex', gap: '8px', flexWrap: 'wrap' }}>
           {TARGETS.map(t => (
             <button key={t.value} onClick={() => setTarget(t.value)} style={chipStyle(target === t.value)}
@@ -65,19 +67,23 @@ export default function ExcusePage() {
         </div>
       </div>
 
-      <div style={{ marginBottom: '1.5rem' }}>
-        <div style={{ fontSize: '0.7rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '8px' }}>Stil</div>
+      <div className="anim-3" style={{ marginBottom: '1.75rem' }}>
+        <div style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '10px' }}>Stil</div>
         <ToneSelector value={tone} onChange={setTone} tones={['direkt','emotional','formell','humorvoll']} containerRef={containerRef} />
       </div>
 
-      {error && <p style={{ color: '#FF1744', fontSize: '0.875rem', marginBottom: '1rem' }}>{error}</p>}
+      {error && <p className="anim-0" style={{ color: 'var(--red)', fontSize: '0.875rem', marginBottom: '1rem' }}>{error}</p>}
 
-      <button onClick={handleSubmit} disabled={loading || !situation.trim()} style={{ width: '100%', padding: '1rem', border: 'none', borderRadius: '8px', fontSize: '1rem', fontWeight: 700, fontFamily: 'inherit', background: situation.trim() ? '#FFD600' : '#222', color: situation.trim() ? '#000' : '#444', cursor: situation.trim() && !loading ? 'pointer' : 'not-allowed', opacity: loading ? 0.7 : 1, transition: 'transform 0.15s, box-shadow 0.2s' }}
-        onMouseEnter={e => { if (situation.trim()) { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 6px 20px rgba(255,214,0,0.3)' }}}
-        onMouseLeave={e => { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow='' }}
-      >
-        {loading ? 'Generiere...' : 'Entschuldigung generieren →'}
-      </button>
+      <div className="anim-4">
+        <button
+          onClick={handleSubmit}
+          disabled={loading || !situation.trim()}
+          className={`btn-primary ${loading ? 'btn-loading' : situation.trim() ? 'btn-yellow' : ''}`}
+          style={!situation.trim() && !loading ? { background: 'var(--surface)', color: 'var(--muted)' } : {}}
+        >
+          {loading ? 'Generiere…' : 'Entschuldigung generieren →'}
+        </button>
+      </div>
     </div>
   )
 }

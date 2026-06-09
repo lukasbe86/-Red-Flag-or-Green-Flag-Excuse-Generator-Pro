@@ -5,7 +5,10 @@ from routers import analyze, auth, history, excuse
 from core.database import engine, Base
 from models import User, Excuse, FlagAnalysis
 
-Base.metadata.create_all(bind=engine) # Erstellt alle Tabellen in der Datenbank automatisch beim App-Start
+try:
+    Base.metadata.create_all(bind=engine)
+except Exception as e:
+    print(f"WARNUNG: DB nicht erreichbar beim Start: {e}")
 
 app = FastAPI(title="Red Flag Green Flag + Excuse App — Shared API", version="1.0.0")
 

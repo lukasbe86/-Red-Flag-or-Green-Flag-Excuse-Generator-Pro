@@ -1,7 +1,26 @@
-import { Link, useLocation } from 'react-router-dom'
+import { useState, useEffect } from 'react'
+import { Link, useLocation, useNavigate } from 'react-router-dom'
 
 export default function Layout({ children }) {
   const { pathname } = useLocation()
+  const navigate = useNavigate()
+  const [isLoggedIn, setIsLoggedIn] = useState(!!localStorage.getItem('access_token'))
+
+  useEffect(() => {
+    const onAuthChange = () => setIsLoggedIn(!!localStorage.getItem('access_token'))
+    window.addEventListener('auth-change', onAuthChange)
+    return () => window.removeEventListener('auth-change', onAuthChange)
+  }, [])
+
+  useEffect(() => {
+    setIsLoggedIn(!!localStorage.getItem('access_token'))
+  }, [pathname])
+
+  const handleLogout = () => {
+    localStorage.removeItem('access_token')
+    setIsLoggedIn(false)
+    navigate('/')
+  }
 
   const navLink = (to, label, activeColor = '#fff') => {
     const isActive = to === '/' ? pathname === '/' : pathname.startsWith(to)
@@ -28,7 +47,7 @@ export default function Layout({ children }) {
 
   return (
     <div style={{ minHeight: '100vh', display: 'flex', flexDirection: 'column' }}>
-      <nav style={{ borderBottom: '1px solid #1a1a1a', padding: '0.875rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
+      <nav className="glass-nav" style={{ padding: '0.875rem 2rem', display: 'flex', justifyContent: 'space-between', alignItems: 'center' }}>
         <Link to="/" style={{ textDecoration: 'none' }}>
           <span
             style={{ fontWeight: 800, fontSize: '1.1rem', color: '#fff', fontFamily: 'Space Mono, monospace', letterSpacing: '-0.02em', transition: 'opacity 0.2s', cursor: 'pointer' }}
@@ -41,7 +60,28 @@ export default function Layout({ children }) {
         <div style={{ display: 'flex', gap: '1.5rem', alignItems: 'center' }}>
           {navLink('/', 'Situation checken', '#fff')}
           {navLink('/excuse', 'Entschuldigung', '#FFD600')}
-          {navLink('/login', 'Login', '#fff')}
+          {isLoggedIn ? (
+            <button
+              onClick={handleLogout}
+              style={{
+                background: 'none',
+                border: '1px solid #333',
+                borderRadius: '6px',
+                color: '#666',
+                fontSize: '0.8rem',
+                fontFamily: 'Syne, sans-serif',
+                padding: '0.25rem 0.75rem',
+                cursor: 'pointer',
+                transition: 'border-color 0.2s, color 0.2s',
+              }}
+              onMouseEnter={e => { e.currentTarget.style.borderColor = 'var(--red)'; e.currentTarget.style.color = 'var(--red)' }}
+              onMouseLeave={e => { e.currentTarget.style.borderColor = '#333'; e.currentTarget.style.color = '#666' }}
+            >
+              Logout
+            </button>
+          ) : (
+            navLink('/login', 'Login', '#fff')
+          )}
         </div>
       </nav>
       <main style={{ flex: 1, padding: '2rem' }}>

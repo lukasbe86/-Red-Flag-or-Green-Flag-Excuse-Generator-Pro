@@ -5,23 +5,224 @@
 @import url('https://fonts.googleapis.com/css2?family=Syne:wght@400;700;800&family=Space+Mono:wght@400;700&display=swap');
 
 :root {
- --red: #FF2D55;
- --green: #00FF87;
- --bg: #0A0A0F;
- --surface: #13131A;
- --border: #1E1E2E;
- --text: #E8E8F0;
- --muted: #6B6B8A;
+  --red: #FF2D55;
+  --green: #00FF87;
+  --yellow: #FFD600;
+  --bg: #0A0A0F;
+  --surface: #13131A;
+  --border: #1E1E2E;
+  --text: #E8E8F0;
+  --muted: #6B6B8A;
 }
 
 * { box-sizing: border-box; }
 
 body {
- background-color: var(--bg);
- color: var(--text);
- font-family: 'Syne', sans-serif;
- margin: 0;
- min-height: 100vh;
+  background-color: var(--bg);
+  color: var(--text);
+  font-family: 'Syne', sans-serif;
+  margin: 0;
+  min-height: 100vh;
 }
 
 .mono { font-family: 'Space Mono', monospace; }
+
+/* ── Entrance animations ─────────────────────────────── */
+@keyframes fadeInUp {
+  from { opacity: 0; transform: translateY(28px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+
+@keyframes fadeIn {
+  from { opacity: 0; }
+  to   { opacity: 1; }
+}
+
+@keyframes slideDown {
+  from { opacity: 0; transform: translateY(-14px) scale(0.97); }
+  to   { opacity: 1; transform: translateY(0) scale(1); }
+}
+
+@keyframes scaleIn {
+  from { opacity: 0; transform: scale(0.93); }
+  to   { opacity: 1; transform: scale(1); }
+}
+
+/* ── Glow pulses ─────────────────────────────────────── */
+@keyframes glowRed {
+  0%, 100% { box-shadow: 0 6px 30px rgba(255,45,85,0.45); }
+  50%       { box-shadow: 0 8px 55px rgba(255,45,85,0.75), 0 0 90px rgba(255,45,85,0.2); }
+}
+
+@keyframes glowGreen {
+  0%, 100% { box-shadow: 0 6px 30px rgba(0,255,135,0.4); }
+  50%       { box-shadow: 0 8px 55px rgba(0,255,135,0.65), 0 0 90px rgba(0,255,135,0.15); }
+}
+
+@keyframes glowYellow {
+  0%, 100% { box-shadow: 0 6px 24px rgba(255,214,0,0.35); }
+  50%       { box-shadow: 0 8px 48px rgba(255,214,0,0.6); }
+}
+
+/* ── Shimmer (loading/hover) ─────────────────────────── */
+@keyframes shimmer {
+  0%   { background-position: -300% center; }
+  100% { background-position: 300% center; }
+}
+
+/* ── Float ───────────────────────────────────────────── */
+@keyframes float {
+  0%, 100% { transform: translateY(0); }
+  50%       { transform: translateY(-4px); }
+}
+
+/* ── Stagger helpers ─────────────────────────────────── */
+.anim-0 { animation: fadeInUp 0.55s 0.00s ease both; }
+.anim-1 { animation: fadeInUp 0.55s 0.08s ease both; }
+.anim-2 { animation: fadeInUp 0.55s 0.16s ease both; }
+.anim-3 { animation: fadeInUp 0.55s 0.24s ease both; }
+.anim-4 { animation: fadeInUp 0.55s 0.32s ease both; }
+.anim-5 { animation: fadeInUp 0.55s 0.40s ease both; }
+
+.slide-down  { animation: slideDown 0.45s ease both; }
+.scale-in    { animation: scaleIn  0.4s  ease both; }
+.fade-in     { animation: fadeIn   0.4s  ease both; }
+
+/* ── Input glow ──────────────────────────────────────── */
+.input-field {
+  width: 100%;
+  padding: 0.75rem 1rem;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  color: var(--text);
+  font-size: 0.95rem;
+  font-family: 'Syne', sans-serif;
+  outline: none;
+  transition: border-color 0.2s, box-shadow 0.2s;
+}
+.input-field:focus {
+  border-color: var(--red);
+  box-shadow: 0 0 0 3px rgba(255,45,85,0.12), 0 0 20px rgba(255,45,85,0.08);
+}
+
+.input-field-yellow:focus {
+  border-color: var(--yellow);
+  box-shadow: 0 0 0 3px rgba(255,214,0,0.12), 0 0 20px rgba(255,214,0,0.08);
+}
+
+/* ── Textarea ────────────────────────────────────────── */
+.textarea-field {
+  width: 100%;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem;
+  color: var(--text);
+  font-size: 1rem;
+  font-family: 'Syne', sans-serif;
+  resize: vertical;
+  outline: none;
+  transition: border-color 0.25s, box-shadow 0.25s;
+  min-height: 130px;
+}
+.textarea-field:focus {
+  border-color: #333;
+  box-shadow: 0 0 0 3px rgba(255,255,255,0.04), 0 0 30px rgba(255,255,255,0.03);
+}
+
+/* ── Buttons ─────────────────────────────────────────── */
+.btn-primary {
+  width: 100%;
+  padding: 1rem;
+  border: none;
+  border-radius: 10px;
+  font-size: 1rem;
+  font-weight: 800;
+  font-family: 'Syne', sans-serif;
+  cursor: pointer;
+  position: relative;
+  overflow: hidden;
+  transition: transform 0.15s, box-shadow 0.2s, opacity 0.2s;
+}
+
+.btn-primary::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(105deg, transparent 40%, rgba(255,255,255,0.18) 50%, transparent 60%);
+  background-size: 300%;
+  background-position: -300% center;
+  transition: background-position 0s;
+}
+
+.btn-primary:not(:disabled):hover::after {
+  animation: shimmer 0.6s ease forwards;
+}
+
+.btn-primary:not(:disabled):hover {
+  transform: translateY(-2px);
+}
+
+.btn-primary:not(:disabled):active {
+  transform: scale(0.98);
+}
+
+.btn-primary:disabled {
+  cursor: not-allowed;
+  opacity: 0.45;
+}
+
+.btn-red  { background: var(--red);    color: #fff; }
+.btn-red:not(:disabled):hover  { box-shadow: 0 8px 28px rgba(255,45,85,0.45); }
+
+.btn-yellow { background: var(--yellow); color: #000; }
+.btn-yellow:not(:disabled):hover { box-shadow: 0 8px 28px rgba(255,214,0,0.4); }
+
+.btn-loading {
+  background: linear-gradient(90deg, #1a1a1a, #252525, #1a1a1a);
+  background-size: 300%;
+  animation: shimmer 1.4s linear infinite;
+  color: #555;
+}
+
+/* ── Cards / Info boxes ──────────────────────────────── */
+.card {
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+  padding: 1rem 1.25rem;
+  margin-bottom: 8px;
+  transition: transform 0.2s, border-color 0.2s, box-shadow 0.2s;
+  cursor: default;
+}
+
+.card:hover {
+  transform: translateY(-2px);
+  border-color: #2a2a3a;
+  box-shadow: 0 4px 20px rgba(0,0,0,0.3);
+}
+
+.card-accent-yellow {
+  border-left: 2px solid var(--yellow);
+}
+.card-accent-yellow:hover {
+  border-color: var(--yellow);
+  box-shadow: 0 4px 20px rgba(255,214,0,0.12);
+}
+
+/* ── Glassmorphism nav ───────────────────────────────── */
+.glass-nav {
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+  background: rgba(10, 10, 15, 0.75);
+  border-bottom: 1px solid rgba(255,255,255,0.04);
+  position: sticky;
+  top: 0;
+  z-index: 100;
+}
+
+/* ── Score dots animation ────────────────────────────── */
+.score-dot-active {
+  animation: scaleIn 0.3s ease both;
+}

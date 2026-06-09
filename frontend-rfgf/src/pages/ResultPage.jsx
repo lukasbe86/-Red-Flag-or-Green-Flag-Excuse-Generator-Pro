@@ -17,7 +17,9 @@ export default function ResultPage() {
   if (!state?.result) { navigate('/'); return null }
 
   const { result, situation } = state
-  const isRed = result.flag === 'red'
+  const isRed  = result.flag === 'red'
+  const color  = isRed ? 'var(--red)' : 'var(--green)'
+  const glow   = isRed ? 'glowRed 2.5s ease-in-out infinite' : 'glowGreen 2.5s ease-in-out infinite'
 
   async function generateExcuse() {
     setLoading(true)
@@ -34,61 +36,99 @@ export default function ResultPage() {
   return (
     <div style={{ maxWidth: '680px', margin: '0 auto', paddingTop: '3rem' }}>
 
-      {/* Verdict */}
-      <div style={{
-        background: isRed ? '#FF1744' : '#00E676',
-        borderRadius: '10px', padding: '1rem 1.25rem',
-        display: 'flex', justifyContent: 'space-between', alignItems: 'center',
-        marginBottom: '8px', transition: 'transform 0.2s, box-shadow 0.2s', cursor: 'default',
-      }}
-        onMouseEnter={e => { e.currentTarget.style.transform='scale(1.01)'; e.currentTarget.style.boxShadow=isRed?'0 4px 20px rgba(255,23,68,0.35)':'0 4px 16px rgba(0,230,118,0.3)' }}
-        onMouseLeave={e => { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow='' }}
+      {/* Verdict banner */}
+      <div
+        className="slide-down"
+        style={{
+          background: color,
+          borderRadius: '12px',
+          padding: '1.25rem 1.5rem',
+          display: 'flex',
+          justifyContent: 'space-between',
+          alignItems: 'center',
+          marginBottom: '10px',
+          animation: `slideDown 0.45s ease both, ${glow} 2.5s 0.5s ease-in-out infinite`,
+          cursor: 'default',
+        }}
       >
-        <div style={{ fontSize: '1.5rem', fontWeight: 800, color: isRed ? '#fff' : '#000', fontFamily: 'Space Mono, monospace', letterSpacing: '0.05em' }}>
-          {isRed ? 'RED FLAG' : 'GREEN FLAG'}
+        <div style={{ fontSize: '1.6rem', fontWeight: 800, color: isRed ? '#fff' : '#000', fontFamily: 'Space Mono, monospace', letterSpacing: '0.04em' }}>
+          {isRed ? '🚩 RED FLAG' : '✅ GREEN FLAG'}
         </div>
-        <div style={{ fontSize: '2rem', fontWeight: 800, color: isRed ? 'rgba(255,255,255,0.85)' : 'rgba(0,0,0,0.65)', fontFamily: 'Space Mono, monospace' }}>
+        <div style={{ fontSize: '2.2rem', fontWeight: 800, color: isRed ? 'rgba(255,255,255,0.9)' : 'rgba(0,0,0,0.7)', fontFamily: 'Space Mono, monospace' }}>
           {result.score}<span style={{ fontSize: '1rem', opacity: 0.6 }}>/10</span>
         </div>
       </div>
 
       {/* Score dots */}
-      <div style={{ display: 'flex', gap: '3px', marginBottom: '12px' }}>
+      <div className="anim-1" style={{ display: 'flex', gap: '4px', marginBottom: '14px' }}>
         {[...Array(10)].map((_, i) => (
-          <div key={i} style={{ height: '5px', borderRadius: '2px', flex: 1, background: i < result.score ? (isRed ? '#FF1744' : '#00E676') : '#1a1a1a' }} />
+          <div
+            key={i}
+            className={i < result.score ? 'score-dot-active' : ''}
+            style={{
+              height: '5px',
+              borderRadius: '3px',
+              flex: 1,
+              background: i < result.score ? color : 'var(--surface)',
+              animationDelay: `${i * 0.05}s`,
+              transition: 'box-shadow 0.2s',
+              boxShadow: i < result.score ? `0 0 6px ${color}` : 'none',
+            }}
+          />
         ))}
       </div>
 
       {/* Reason */}
-      <div style={{ background: '#111', border: '1px solid #1a1a1a', borderLeft: '2px solid #444', borderRadius: '8px', padding: '1rem', marginBottom: '8px', transition: 'background 0.2s', cursor: 'default' }}
-        onMouseEnter={e => e.currentTarget.style.background='#141414'}
-        onMouseLeave={e => e.currentTarget.style.background='#111'}
-      >
-        <div style={{ fontSize: '0.7rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Urteil</div>
-        <p style={{ margin: 0, fontSize: '0.95rem', color: '#ccc', lineHeight: 1.6 }}>{result.reason}</p>
+      <div className="card anim-2" style={{ borderLeft: `2px solid ${color}33`, marginBottom: '8px' }}>
+        <div style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Urteil</div>
+        <p style={{ margin: 0, fontSize: '0.95rem', lineHeight: 1.7 }}>{result.reason}</p>
       </div>
 
-      {/* Excuse section — nur bei Red Flag */}
+      {/* Excuse section */}
       {isRed && !excuse && (
-        <div style={{ marginTop: '1.5rem' }}>
+        <div className="anim-3" style={{ marginTop: '1.5rem' }}>
           {!showExcuse ? (
             <button
               onClick={() => setShowExcuse(true)}
-              style={{ width: '100%', padding: '1rem', background: '#0D0000', border: '1px solid #2a0008', borderRadius: '10px', cursor: 'pointer', textAlign: 'left', transition: 'border-color 0.2s, transform 0.2s', color: '#ccc', fontFamily: 'inherit' }}
-              onMouseEnter={e => { e.currentTarget.style.borderColor='#FF1744'; e.currentTarget.style.transform='translateX(3px)' }}
-              onMouseLeave={e => { e.currentTarget.style.borderColor='#2a0008'; e.currentTarget.style.transform='' }}
+              style={{
+                width: '100%',
+                padding: '1rem 1.25rem',
+                background: 'rgba(255,45,85,0.06)',
+                border: '1px solid rgba(255,45,85,0.2)',
+                borderRadius: '12px',
+                cursor: 'pointer',
+                textAlign: 'left',
+                transition: 'border-color 0.2s, transform 0.2s, box-shadow 0.2s, background 0.2s',
+                color: 'var(--text)',
+                fontFamily: 'inherit',
+              }}
+              onMouseEnter={e => {
+                e.currentTarget.style.borderColor = 'var(--red)'
+                e.currentTarget.style.transform = 'translateX(4px)'
+                e.currentTarget.style.boxShadow = '0 4px 20px rgba(255,45,85,0.15)'
+                e.currentTarget.style.background = 'rgba(255,45,85,0.1)'
+              }}
+              onMouseLeave={e => {
+                e.currentTarget.style.borderColor = 'rgba(255,45,85,0.2)'
+                e.currentTarget.style.transform = ''
+                e.currentTarget.style.boxShadow = ''
+                e.currentTarget.style.background = 'rgba(255,45,85,0.06)'
+              }}
             >
-              <div style={{ fontSize: '0.7rem', color: '#FF1744', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '3px' }}>
+              <div style={{ fontSize: '0.7rem', color: 'var(--red)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '3px' }}>
                 Entschuldigung brauchen?
               </div>
-              <div style={{ fontWeight: 700 }}>Lass die KI eine fuer dich schreiben &rarr;</div>
+              <div style={{ fontWeight: 700 }}>Lass die KI eine für dich schreiben →</div>
             </button>
           ) : (
-            <div style={{ background: '#0D0000', border: '1px solid #FF1744', borderRadius: '10px', padding: '1.25rem', marginTop: '0.5rem' }}>
-              <div style={{ fontSize: '0.7rem', color: '#FF1744', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '1rem' }}>
+            <div
+              className="scale-in"
+              style={{ background: 'rgba(255,45,85,0.06)', border: '1px solid rgba(255,45,85,0.3)', borderRadius: '12px', padding: '1.25rem' }}
+            >
+              <div style={{ fontSize: '0.7rem', color: 'var(--red)', fontWeight: 700, textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '1rem' }}>
                 Entschuldigung generieren
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>An wen?</div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'Space Mono, monospace', marginBottom: '8px' }}>An wen?</div>
               <div style={{ display: 'flex', gap: '6px', flexWrap: 'wrap', marginBottom: '1rem' }}>
                 {TARGETS.map(t => (
                   <button key={t.value} onClick={() => setExcuseTarget(t.value)}
@@ -98,15 +138,16 @@ export default function ResultPage() {
                   >{t.label}</button>
                 ))}
               </div>
-              <div style={{ fontSize: '0.7rem', color: '#555', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Stil</div>
+              <div style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.1em', fontFamily: 'Space Mono, monospace', marginBottom: '8px' }}>Stil</div>
               <div style={{ marginBottom: '1rem' }}>
                 <ToneSelector value={excuseTone} onChange={setExcuseTone} tones={['direkt','emotional','formell','humorvoll']} />
               </div>
-              <button onClick={generateExcuse} disabled={loading} style={{ width: '100%', padding: '0.875rem', background: loading ? '#222' : '#FF1744', color: loading ? '#444' : '#fff', border: 'none', borderRadius: '8px', fontWeight: 700, fontFamily: 'inherit', fontSize: '0.95rem', cursor: loading ? 'not-allowed' : 'pointer', transition: 'transform 0.15s, box-shadow 0.2s' }}
-                onMouseEnter={e => { if (!loading) { e.currentTarget.style.transform='translateY(-2px)'; e.currentTarget.style.boxShadow='0 6px 20px rgba(255,23,68,0.35)' }}}
-                onMouseLeave={e => { e.currentTarget.style.transform=''; e.currentTarget.style.boxShadow='' }}
+              <button
+                onClick={generateExcuse}
+                disabled={loading}
+                className={`btn-primary ${loading ? 'btn-loading' : 'btn-red'}`}
               >
-                {loading ? 'Generiere...' : 'Entschuldigung generieren →'}
+                {loading ? 'Generiere…' : 'Entschuldigung generieren →'}
               </button>
             </div>
           )}
@@ -115,28 +156,30 @@ export default function ResultPage() {
 
       {/* Excuse result */}
       {excuse && (
-        <div style={{ marginTop: '1.5rem' }}>
-          <div style={{ background: '#111', border: '1px solid #FFD600', borderRadius: '8px', padding: '1rem', marginBottom: '8px' }}>
-            <div style={{ fontSize: '0.7rem', color: '#FFD600', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Entschuldigung</div>
-            <p style={{ margin: 0, color: '#ccc', lineHeight: 1.6 }}>{excuse.excuse}</p>
+        <div className="anim-0" style={{ marginTop: '1.5rem' }}>
+          <div className="card anim-1" style={{ borderLeft: '2px solid var(--yellow)', animation: 'fadeInUp 0.5s 0.05s ease both' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--yellow)', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Entschuldigung</div>
+            <p style={{ margin: 0, lineHeight: 1.7 }}>{excuse.excuse}</p>
           </div>
-          <div style={{ background: '#111', border: '1px solid #1a1a1a', borderRadius: '8px', padding: '1rem', marginBottom: '8px' }}>
-            <div style={{ fontSize: '0.7rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Aufrichtige Version</div>
-            <p style={{ margin: 0, color: '#444', lineHeight: 1.6, fontStyle: 'italic' }}>"{excuse.apology}"</p>
+          <div className="card" style={{ animation: 'fadeInUp 0.5s 0.1s ease both' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Aufrichtige Version</div>
+            <p style={{ margin: 0, color: 'var(--muted)', lineHeight: 1.7, fontStyle: 'italic' }}>"{excuse.apology}"</p>
           </div>
-          <div style={{ background: '#111', border: '1px solid #1a1a1a', borderRadius: '8px', padding: '1rem', marginBottom: '1.5rem' }}>
-            <div style={{ fontSize: '0.7rem', color: '#444', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Tipp</div>
-            <p style={{ margin: 0, color: '#ccc', lineHeight: 1.6 }}>{excuse.tip}</p>
+          <div className="card" style={{ marginBottom: '1.5rem', animation: 'fadeInUp 0.5s 0.15s ease both' }}>
+            <div style={{ fontSize: '0.7rem', color: 'var(--muted)', textTransform: 'uppercase', letterSpacing: '0.12em', fontFamily: 'Space Mono, monospace', marginBottom: '6px' }}>Tipp</div>
+            <p style={{ margin: 0, lineHeight: 1.7 }}>{excuse.tip}</p>
           </div>
         </div>
       )}
 
-      <div style={{ marginTop: '1rem', display: 'flex', gap: '10px' }}>
-        <button onClick={() => navigate('/')} style={{ padding: '0.75rem 1.5rem', background: 'transparent', border: '1px solid #222', borderRadius: '8px', color: '#555', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.9rem', transition: 'border-color 0.2s, color 0.2s, transform 0.15s' }}
-          onMouseEnter={e => { e.currentTarget.style.borderColor='#555'; e.currentTarget.style.color='#ccc'; e.currentTarget.style.transform='translateX(-3px)' }}
-          onMouseLeave={e => { e.currentTarget.style.borderColor='#222'; e.currentTarget.style.color='#555'; e.currentTarget.style.transform='' }}
+      <div className="anim-4" style={{ marginTop: '1.25rem' }}>
+        <button
+          onClick={() => navigate('/')}
+          style={{ padding: '0.75rem 1.5rem', background: 'transparent', border: '1px solid var(--border)', borderRadius: '8px', color: 'var(--muted)', cursor: 'pointer', fontFamily: 'inherit', fontSize: '0.9rem', transition: 'border-color 0.2s, color 0.2s, transform 0.15s' }}
+          onMouseEnter={e => { e.currentTarget.style.borderColor='#444'; e.currentTarget.style.color='var(--text)'; e.currentTarget.style.transform='translateX(-3px)' }}
+          onMouseLeave={e => { e.currentTarget.style.borderColor='var(--border)'; e.currentTarget.style.color='var(--muted)'; e.currentTarget.style.transform='' }}
         >
-          &larr; Neue Analyse
+          ← Neue Analyse
         </button>
       </div>
     </div>

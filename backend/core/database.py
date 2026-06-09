@@ -14,8 +14,11 @@ Base = declarative_base()
 
 # Hilfsfunktion für Endpunkte (liefert DB-Session und schließt sie danach)
 def get_db():
-    db = SessionLocal()
     try:
-        yield db
-    finally:
-        db.close()
+        db = SessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+    except Exception:
+        yield None
