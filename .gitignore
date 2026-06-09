@@ -34,3 +34,8 @@ tools/ec2/credentials.ps1
 
 # Hook-Log
 logs/todo-hook.log
+
+# Claude Code — local AI config, do not share with team
+CLAUDE.md
+.claude/
+*.claude.json
