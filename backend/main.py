@@ -40,4 +40,4 @@ def root():
         "docs": "/docs"
     }
 
-handler = Mangum(app)
+handler = Mangum(app, lifespan="off")
