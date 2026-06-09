@@ -26,5 +26,11 @@ tools/ec2/credentials.txt
 tools/ec2/credentials.ps1
 *.pem
 
+# Terraform
+.terraform/
+*.tfstate
+*.tfstate.*
+*.tfvars
+
 # Hook-Log
 logs/todo-hook.log
