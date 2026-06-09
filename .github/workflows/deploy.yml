@@ -1,0 +1,301 @@
+name: Deploy Serverless
+
+# ─────────────────────────────────────────────────────────────────────────────
+# Architecture: React → S3 + CloudFront  |  FastAPI → Lambda + API Gateway
+# Region: eu-central-1
+#
+# Required GitHub Secrets (Settings → Secrets and variables → Actions):
+#   AWS_ACCESS_KEY_ID       — IAM user with Lambda, S3, CloudFront permissions
+#   AWS_SECRET_ACCESS_KEY   — IAM user secret
+#   GEMINI_API_KEY          — Google Gemini API key
+#   SECRET_KEY              — JWT secret (min 32 chars)
+#   DATABASE_URL            — Full PostgreSQL connection string (e.g. postgresql://user:pass@host:5432/db)
+#   DB_PASSWORD             — PostgreSQL password (if using RDS)
+#
+# Required GitHub Variables:
+#   S3_BUCKET               — excuse-generator-frontend
+#   CLOUDFRONT_ID           — CloudFront distribution ID (from terraform output)
+#   LAMBDA_FUNCTION_NAME    — excuse-generator-api
+# ─────────────────────────────────────────────────────────────────────────────
+
+on:
+  push:
+    branches: [develop, main]
+  pull_request:
+    branches: [develop, main]
+
+env:
+  AWS_REGION: eu-central-1
+  PYTHON_VERSION: '3.12'
+  NODE_VERSION: '20'
+
+# ─────────────────────────────────────────────────────────────────────────────
+# JOB 1 — LINT
+# ─────────────────────────────────────────────────────────────────────────────
+jobs:
+  lint:
+    name: Lint
+    runs-on: ubuntu-latest
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install Python linters
+        run: |
+          pip install black flake8 isort mypy
+          pip install -r backend/requirements.txt
+
+      - name: Black
+        run: black --check backend/
+        continue-on-error: true
+
+      - name: Flake8
+        run: flake8 backend/ --count --select=E9,F63,F7,F82 --show-source --statistics
+        continue-on-error: true
+
+      - name: isort
+        run: isort --check-only backend/
+        continue-on-error: true
+
+      - name: mypy
+        run: mypy backend/ --ignore-missing-imports
+        continue-on-error: true
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend-rfgf/package-lock.json
+
+      - name: Frontend lint
+        run: |
+          cd frontend-rfgf && npm ci
+          npm run lint 2>/dev/null || echo "ESLint not configured"
+        continue-on-error: true
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 2 — BACKEND TESTS
+  # ─────────────────────────────────────────────────────────────────────────────
+  backend-test:
+    name: Backend Tests
+    runs-on: ubuntu-latest
+
+    services:
+      postgres:
+        image: postgres:16-alpine
+        env:
+          POSTGRES_USER: test_user
+          POSTGRES_PASSWORD: test_password
+          POSTGRES_DB: test_db
+        options: >-
+          --health-cmd pg_isready
+          --health-interval 10s
+          --health-timeout 5s
+          --health-retries 5
+        ports:
+          - 5432:5432
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+          cache: pip
+
+      - name: Install dependencies
+        run: |
+          pip install -r backend/requirements.txt
+          pip install pytest pytest-cov
+
+      - name: Run tests
+        env:
+          DATABASE_URL: postgresql://test_user:test_password@localhost:5432/test_db
+          SECRET_KEY: test-secret-key-min-32-chars-long-for-testing
+          GEMINI_API_KEY_PRIMARY: test-gemini-key-primary
+          GEMINI_API_KEY_SECONDARY: test-gemini-key-secondary
+          ALGORITHM: HS256
+          ACCESS_TOKEN_EXPIRE_MINUTES: "60"
+          CORS_ORIGINS: http://localhost:5173
+          RATE_LIMIT_ENABLED: "false"
+        run: |
+          cd backend
+          pytest tests/ --cov=. --cov-report=xml --cov-report=term-missing -v
+
+      - uses: codecov/codecov-action@v4
+        if: always()
+        with:
+          file: ./backend/coverage.xml
+          flags: backend
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 3 — DEPLOY BACKEND → LAMBDA
+  # Runs only on push to develop or main
+  # NOTE: backend/main.py must expose a `handler = Mangum(app)` for Lambda.
+  #       Add mangum to backend/requirements.txt if not already present.
+  # ─────────────────────────────────────────────────────────────────────────────
+  deploy-backend:
+    name: Deploy Backend → Lambda
+    needs: [lint, backend-test]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: ${{ env.PYTHON_VERSION }}
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Package Lambda function
+        run: |
+          # Install dependencies into package directory
+          pip install -r backend/requirements.txt -t package/
+
+          # Copy backend source code into package
+          cp -r backend/* package/
+
+          # Create deployment ZIP
+          cd package && zip -r ../lambda.zip . -x "*.pyc" -x "__pycache__/*" -x "tests/*"
+          cd ..
+          echo "Lambda ZIP size: $(du -sh lambda.zip | cut -f1)"
+
+      - name: Upload code to Lambda
+        run: |
+          aws lambda update-function-code \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --zip-file fileb://lambda.zip \
+            --region ${{ env.AWS_REGION }}
+
+          # Wait for update to complete
+          aws lambda wait function-updated \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }}
+
+      - name: Update Lambda configuration
+        run: |
+          aws lambda update-function-configuration \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --timeout 30 \
+            --memory-size 256 \
+            --region ${{ env.AWS_REGION }}
+
+          aws lambda wait function-updated \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }}
+
+      - name: Update Lambda environment variables
+        run: |
+          aws lambda update-function-configuration \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --environment "Variables={
+              GEMINI_API_KEY_PRIMARY=${{ secrets.GEMINI_API_KEY }},
+              GEMINI_API_KEY_SECONDARY=${{ secrets.GEMINI_API_KEY_SECONDARY }},
+              SECRET_KEY=${{ secrets.SECRET_KEY }},
+              DATABASE_URL=${{ secrets.DATABASE_URL }},
+              ALGORITHM=HS256,
+              ACCESS_TOKEN_EXPIRE_MINUTES=60,
+              RATE_LIMIT_ENABLED=true,
+              LOG_LEVEL=INFO,
+              ENVIRONMENT=${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
+            }" \
+            --region ${{ env.AWS_REGION }}
+
+          # Wait for config update to complete
+          aws lambda wait function-updated \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }}
+
+      - name: Verify Lambda health
+        run: |
+          RESPONSE=$(aws lambda invoke \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --payload '{"rawPath":"/health","requestContext":{"http":{"method":"GET"}},"headers":{},"isBase64Encoded":false}' \
+            --cli-binary-format raw-in-base64-out \
+            --region ${{ env.AWS_REGION }} \
+            /tmp/lambda-response.json \
+            --query 'StatusCode' --output text)
+          echo "Lambda invoke status: $RESPONSE"
+          cat /tmp/lambda-response.json
+          if [[ "$RESPONSE" != "200" ]]; then
+            echo "Lambda health check failed"
+            exit 1
+          fi
+
+  # ─────────────────────────────────────────────────────────────────────────────
+  # JOB 4 — DEPLOY FRONTEND → S3 + CLOUDFRONT INVALIDATION
+  # ─────────────────────────────────────────────────────────────────────────────
+  deploy-frontend:
+    name: Deploy Frontend → S3 + CloudFront
+    needs: [lint, backend-test]
+    runs-on: ubuntu-latest
+    if: github.event_name == 'push'
+
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: ${{ env.NODE_VERSION }}
+          cache: npm
+          cache-dependency-path: frontend-rfgf/package-lock.json
+
+      - name: Build React app
+        run: |
+          cd frontend-rfgf
+          npm ci
+          npm run build
+          echo "Build output:"
+          du -sh dist/
+
+      - name: Configure AWS credentials
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          aws-access-key-id: ${{ secrets.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+          aws-region: ${{ env.AWS_REGION }}
+
+      - name: Sync to S3
+        run: |
+          # Sync build output — delete files removed from build
+          aws s3 sync frontend-rfgf/dist/ s3://${{ vars.S3_BUCKET }}/ \
+            --delete \
+            --cache-control "public,max-age=31536000,immutable" \
+            --exclude "index.html"
+
+          # index.html must never be cached (SPA entry point)
+          aws s3 cp frontend-rfgf/dist/index.html s3://${{ vars.S3_BUCKET }}/index.html \
+            --cache-control "no-cache,no-store,must-revalidate"
+
+      - name: Invalidate CloudFront cache
+        run: |
+          INVALIDATION_ID=$(aws cloudfront create-invalidation \
+            --distribution-id ${{ vars.CLOUDFRONT_ID }} \
+            --paths "/*" \
+            --query 'Invalidation.Id' --output text)
+          echo "Invalidation ID: $INVALIDATION_ID"
+
+          # Wait for invalidation to complete (max ~5 min)
+          aws cloudfront wait invalidation-completed \
+            --distribution-id ${{ vars.CLOUDFRONT_ID }} \
+            --id "$INVALIDATION_ID"
+          echo "CloudFront cache cleared"
+
+      - name: Print deployment URL
+        run: |
+          DOMAIN=$(aws cloudfront get-distribution \
+            --id ${{ vars.CLOUDFRONT_ID }} \
+            --query 'Distribution.DomainName' --output text)
+          echo "Deployed to: https://${DOMAIN}"
