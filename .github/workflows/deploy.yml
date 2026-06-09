@@ -184,6 +184,18 @@ jobs:
             --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
             --region ${{ env.AWS_REGION }}
 
+      - name: Update Lambda configuration
+        run: |
+          aws lambda update-function-configuration \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --timeout 30 \
+            --memory-size 256 \
+            --region ${{ env.AWS_REGION }}
+
+          aws lambda wait function-updated \
+            --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
+            --region ${{ env.AWS_REGION }}
+
       - name: Update Lambda environment variables
         run: |
           aws lambda update-function-configuration \

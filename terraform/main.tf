@@ -211,6 +211,8 @@ resource "aws_lambda_function" "api" {
   handler          = "main.handler"
   filename         = "placeholder.zip"
   source_code_hash = filebase64sha256("placeholder.zip")
+  timeout          = 30
+  memory_size      = 256
 }
 
 resource "aws_lambda_permission" "apigw" {
