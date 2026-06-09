@@ -23,6 +23,12 @@ variable "app_name" {
   default = "excuse-generator"
 }
 
+variable "db_password" {
+  description = "PostgreSQL master password"
+  type        = string
+  sensitive   = true
+}
+
 # ── S3: Frontend-Dateien ──────────────────────────────────────
 
 resource "aws_s3_bucket" "frontend" {
@@ -123,6 +129,62 @@ resource "aws_cloudfront_distribution" "cdn" {
   }
 }
 
+# ── RDS: PostgreSQL-Datenbank ─────────────────────────────────
+
+data "aws_vpc" "default" {
+  default = true
+}
+
+data "aws_subnets" "default" {
+  filter {
+    name   = "vpc-id"
+    values = [data.aws_vpc.default.id]
+  }
+}
+
+resource "aws_security_group" "rds" {
+  name        = "${var.app_name}-rds-sg"
+  description = "Allow PostgreSQL from Lambda"
+  vpc_id      = data.aws_vpc.default.id
+
+  ingress {
+    from_port   = 5432
+    to_port     = 5432
+    protocol    = "tcp"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+
+  egress {
+    from_port   = 0
+    to_port     = 0
+    protocol    = "-1"
+    cidr_blocks = ["0.0.0.0/0"]
+  }
+}
+
+resource "aws_db_subnet_group" "rds" {
+  name       = "${var.app_name}-db-subnet-group"
+  subnet_ids = data.aws_subnets.default.ids
+}
+
+resource "aws_db_instance" "postgres" {
+  identifier              = "${var.app_name}-db"
+  engine                  = "postgres"
+  engine_version          = "16"
+  instance_class          = "db.t3.micro"
+  allocated_storage       = 20
+  db_name                 = "redflag"
+  username                = "redflag_user"
+  password                = var.db_password
+  db_subnet_group_name    = aws_db_subnet_group.rds.name
+  vpc_security_group_ids  = [aws_security_group.rds.id]
+  publicly_accessible     = false
+  skip_final_snapshot     = true
+  deletion_protection     = false
+  backup_retention_period = 7
+  storage_encrypted       = true
+}
+
 # ── Lambda: Python-Backend ────────────────────────────────────
 
 resource "aws_iam_role" "lambda" {
@@ -200,4 +262,10 @@ output "cloudfront_id" {
 
 output "lambda_name" {
   value = aws_lambda_function.api.function_name
+}
+
+output "database_url" {
+  description = "Full PostgreSQL connection string for DATABASE_URL secret"
+  value       = "postgresql://${aws_db_instance.postgres.username}:${var.db_password}@${aws_db_instance.postgres.address}:${aws_db_instance.postgres.port}/${aws_db_instance.postgres.db_name}"
+  sensitive   = true
 }
