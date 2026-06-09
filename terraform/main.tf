@@ -113,7 +113,13 @@ resource "aws_cloudfront_distribution" "cdn" {
     cache_policy_id        = "4135ea2d-6df8-44a3-9df3-4b5a84be39ad" # CachingDisabled
   }
 
-  # SPA-Fallback: 404 → index.html (React Router)
+  # SPA-Fallback: 403/404 → index.html (React Router)
+  custom_error_response {
+    error_code         = 403
+    response_code      = 200
+    response_page_path = "/index.html"
+  }
+
   custom_error_response {
     error_code         = 404
     response_code      = 200
