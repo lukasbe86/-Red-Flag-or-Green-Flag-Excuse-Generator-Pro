@@ -29,6 +29,24 @@ variable "db_password" {
   sensitive   = true
 }
 
+variable "gemini_api_key_primary" {
+  description = "Primary Gemini API key"
+  type        = string
+  sensitive   = true
+}
+
+variable "gemini_api_key_secondary" {
+  description = "Secondary Gemini API key"
+  type        = string
+  sensitive   = true
+}
+
+variable "secret_key" {
+  description = "JWT secret key"
+  type        = string
+  sensitive   = true
+}
+
 # ── S3: Frontend-Dateien ──────────────────────────────────────
 
 resource "aws_s3_bucket" "frontend" {
@@ -219,6 +237,20 @@ resource "aws_lambda_function" "api" {
   source_code_hash = filebase64sha256("placeholder.zip")
   timeout          = 30
   memory_size      = 256
+
+  environment {
+    variables = {
+      DATABASE_URL                = "postgresql://${aws_db_instance.postgres.username}:${var.db_password}@${aws_db_instance.postgres.address}:${aws_db_instance.postgres.port}/${aws_db_instance.postgres.db_name}"
+      GEMINI_API_KEY_PRIMARY      = var.gemini_api_key_primary
+      GEMINI_API_KEY_SECONDARY    = var.gemini_api_key_secondary
+      SECRET_KEY                  = var.secret_key
+      ALGORITHM                   = "HS256"
+      ACCESS_TOKEN_EXPIRE_MINUTES = "60"
+      ENVIRONMENT                 = "production"
+      LOG_LEVEL                   = "INFO"
+      RATE_LIMIT_ENABLED          = "true"
+    }
+  }
 }
 
 resource "aws_lambda_permission" "apigw" {
