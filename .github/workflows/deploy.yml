@@ -208,6 +208,7 @@ jobs:
           RESPONSE=$(aws lambda invoke \
             --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
             --payload '{"rawPath":"/health","requestContext":{"http":{"method":"GET"}},"headers":{},"isBase64Encoded":false}' \
+            --cli-binary-format raw-in-base64-out \
             --region ${{ env.AWS_REGION }} \
             /tmp/lambda-response.json \
             --query 'StatusCode' --output text)
