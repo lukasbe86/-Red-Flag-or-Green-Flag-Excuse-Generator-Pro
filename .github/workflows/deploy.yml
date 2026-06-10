@@ -197,20 +197,42 @@ jobs:
             --region ${{ env.AWS_REGION }}
 
       - name: Update Lambda environment variables
+        # WICHTIG: JSON-Datei statt inline "Variables={...}", weil sonst Kommas
+        # in den Werten (z. B. die Multi-Key-Liste in GEMINI_API_KEYS) den
+        # AWS-CLI-Parser zerschiessen.
+        env:
+          GEMINI_API_KEYS:         ${{ secrets.GEMINI_API_KEYS }}
+          GEMINI_API_KEY_PRIMARY:  ${{ secrets.GEMINI_API_KEY }}
+          GEMINI_API_KEY_SECONDARY: ${{ secrets.GEMINI_API_KEY_SECONDARY }}
+          SECRET_KEY:              ${{ secrets.SECRET_KEY }}
+          DATABASE_URL:            ${{ secrets.DATABASE_URL }}
+          ENVIRONMENT:             ${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
         run: |
+          jq -n \
+            --arg gemini_keys      "${GEMINI_API_KEYS}" \
+            --arg gemini_primary   "${GEMINI_API_KEY_PRIMARY}" \
+            --arg gemini_secondary "${GEMINI_API_KEY_SECONDARY}" \
+            --arg secret_key       "${SECRET_KEY}" \
+            --arg database_url     "${DATABASE_URL}" \
+            --arg environment      "${ENVIRONMENT}" \
+            '{
+              Variables: {
+                GEMINI_API_KEYS:             $gemini_keys,
+                GEMINI_API_KEY_PRIMARY:      $gemini_primary,
+                GEMINI_API_KEY_SECONDARY:    $gemini_secondary,
+                SECRET_KEY:                  $secret_key,
+                DATABASE_URL:                $database_url,
+                ALGORITHM:                   "HS256",
+                ACCESS_TOKEN_EXPIRE_MINUTES: "60",
+                RATE_LIMIT_ENABLED:          "true",
+                LOG_LEVEL:                   "INFO",
+                ENVIRONMENT:                 $environment
+              }
+            }' > /tmp/lambda-env.json
+
           aws lambda update-function-configuration \
             --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
-            --environment "Variables={
-              GEMINI_API_KEY_PRIMARY=${{ secrets.GEMINI_API_KEY }},
-              GEMINI_API_KEY_SECONDARY=${{ secrets.GEMINI_API_KEY_SECONDARY }},
-              SECRET_KEY=${{ secrets.SECRET_KEY }},
-              DATABASE_URL=${{ secrets.DATABASE_URL }},
-              ALGORITHM=HS256,
-              ACCESS_TOKEN_EXPIRE_MINUTES=60,
-              RATE_LIMIT_ENABLED=true,
-              LOG_LEVEL=INFO,
-              ENVIRONMENT=${{ github.ref == 'refs/heads/main' && 'production' || 'development' }}
-            }" \
+            --environment file:///tmp/lambda-env.json \
             --region ${{ env.AWS_REGION }}
 
           # Wait for config update to complete

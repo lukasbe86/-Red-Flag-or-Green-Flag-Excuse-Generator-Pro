@@ -12,13 +12,23 @@ SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
 # Basisklasse für die DB-Modelle
 Base = declarative_base()
 
-# Hilfsfunktion für Endpunkte (liefert DB-Session und schließt sie danach)
+# Hilfsfunktion für Endpunkte (liefert DB-Session und schließt sie danach).
+# Wichtig: pro Aufruf darf nur EIN yield passieren. Wenn der yield-Block
+# eine Exception wirft (z. B. eine HTTPException vom Endpoint), throw't
+# FastAPI sie in den Generator zurück — ein zweites yield danach wäre
+# illegal und würde "generator didn't stop after throw()" auslösen, was
+# als 500 statt der eigentlichen Exception beim Client landet.
 def get_db():
+    db = None
     try:
         db = SessionLocal()
-        try:
-            yield db
-        finally:
-            db.close()
     except Exception:
-        yield None
+        pass  # DB-Verbindung nicht erstellbar → Endpoints kriegen None und können defensiv reagieren
+    try:
+        yield db
+    finally:
+        if db is not None:
+            try:
+                db.close()
+            except Exception:
+                pass

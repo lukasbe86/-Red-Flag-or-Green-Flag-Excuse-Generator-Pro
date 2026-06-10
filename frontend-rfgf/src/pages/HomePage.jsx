@@ -13,6 +13,11 @@ export default function HomePage() {
 
   async function handleSubmit() {
     if (!situation.trim()) return
+    const wordCount = situation.trim().split(/\s+/).filter(w => w.length > 0).length
+    if (wordCount < 5) {
+      setError('Bitte beschreibe die Situation mit mindestens 5 Wörtern.')
+      return
+    }
     setLoading(true); setError(null)
     try {
       const result = await analyzeService.analyze(situation, tone)
