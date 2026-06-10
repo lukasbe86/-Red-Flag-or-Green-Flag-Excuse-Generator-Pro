@@ -44,8 +44,8 @@ def create_access_token(data: dict):
 
 # --- WICHTIG: Funktion, um den aktuell eingeloggten User zu ermitteln ---
 def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(get_db)):
-    if not token:
-        return None # Erlaubt anonyme Nutzung, wenn kein Token mitgeschickt wird
+    if not token or db is None:
+        return None
     try:
         payload = jwt.decode(token, SECRET_KEY, algorithms=[ALGORITHM])
         user_id: int = payload.get("user_id")
@@ -53,43 +53,68 @@ def get_current_user(token: str = Depends(oauth2_scheme), db: Session = Depends(
             return None
         user = db.query(User).filter(User.id == user_id).first()
         return user
-    except jwt.PyJWTError:
+    except Exception:
         return None
 
 # --- API Endpunkte ---
 
 @router.post("/register", status_code=status.HTTP_201_CREATED)
 def register(body: RegisterRequest, db: Session = Depends(get_db)):
-    existing_user = db.query(User).filter(User.email == body.email).first()
-    if existing_user:
+    if db is None:
         raise HTTPException(
-            status_code=status.HTTP_400_BAD_REQUEST,
-            detail="Diese E-Mail-Adresse ist bereits registriert."
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Datenbank nicht erreichbar. Bitte später versuchen."
         )
-    
-    new_user = User(
-        email=body.email,
-        hashed_password=hash_password(body.password)
-    )
-    db.add(new_user)
-    db.commit()
-    db.refresh(new_user)
-    return {"message": "Registrierung erfolgreich!", "user_id": new_user.id}
+    try:
+        existing_user = db.query(User).filter(User.email == body.email).first()
+        if existing_user:
+            raise HTTPException(
+                status_code=status.HTTP_400_BAD_REQUEST,
+                detail="Diese E-Mail-Adresse ist bereits registriert."
+            )
+        new_user = User(
+            email=body.email,
+            hashed_password=hash_password(body.password)
+        )
+        db.add(new_user)
+        db.commit()
+        db.refresh(new_user)
+        return {"message": "Registrierung erfolgreich!", "user_id": new_user.id}
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Register-Fehler: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Registrierung fehlgeschlagen. Datenbank nicht erreichbar."
+        )
 
 
 @router.post("/login")
 def login(body: OAuth2PasswordRequestForm = Depends(), db: Session = Depends(get_db)):
-    # Das Formular nutzt intern immer '.username' (da landet deine E-Mail)
-    user = db.query(User).filter(User.email == body.username).first()
-    if not user or not verify_password(body.password, user.hashed_password):
+    if db is None:
         raise HTTPException(
-            status_code=status.HTTP_401_UNAUTHORIZED,
-            detail="Ungültige E-Mail-Adresse oder Passwort."
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Datenbank nicht erreichbar. Bitte später versuchen."
         )
-    
-    access_token = create_access_token(data={"sub": user.email, "user_id": user.id})
-    return {
-        "access_token": access_token,
-        "token_type": "bearer",
-        "message": "Erfolgreich eingeloggt!"
-    }
+    try:
+        user = db.query(User).filter(User.email == body.username).first()
+        if not user or not verify_password(body.password, user.hashed_password):
+            raise HTTPException(
+                status_code=status.HTTP_401_UNAUTHORIZED,
+                detail="Ungültige E-Mail-Adresse oder Passwort."
+            )
+        access_token = create_access_token(data={"sub": user.email, "user_id": user.id})
+        return {
+            "access_token": access_token,
+            "token_type": "bearer",
+            "message": "Erfolgreich eingeloggt!"
+        }
+    except HTTPException:
+        raise
+    except Exception as e:
+        print(f"Login-Fehler: {e}")
+        raise HTTPException(
+            status_code=status.HTTP_503_SERVICE_UNAVAILABLE,
+            detail="Login fehlgeschlagen. Datenbank nicht erreichbar."
+        )

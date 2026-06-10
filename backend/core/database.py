@@ -4,7 +4,7 @@ from sqlalchemy.orm import declarative_base, sessionmaker
 from core.config import settings
 
 # Verbindungspool erstellen
-engine = create_engine(settings.DATABASE_URL)
+engine = create_engine(settings.DATABASE_URL, pool_pre_ping=True)
 
 # Fabrik für Datenbank-Sitzungen
 SessionLocal = sessionmaker(autocommit=False, autoflush=False, bind=engine)
@@ -14,8 +14,11 @@ Base = declarative_base()
 
 # Hilfsfunktion für Endpunkte (liefert DB-Session und schließt sie danach)
 def get_db():
-    db = SessionLocal()
     try:
-        yield db
-    finally:
-        db.close()
+        db = SessionLocal()
+        try:
+            yield db
+        finally:
+            db.close()
+    except Exception:
+        yield None
