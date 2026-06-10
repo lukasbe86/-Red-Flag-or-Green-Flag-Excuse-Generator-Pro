@@ -201,6 +201,7 @@ jobs:
           aws lambda update-function-configuration \
             --function-name ${{ vars.LAMBDA_FUNCTION_NAME }} \
             --environment "Variables={
+              GEMINI_API_KEYS=${{ secrets.GEMINI_API_KEYS }},
               GEMINI_API_KEY_PRIMARY=${{ secrets.GEMINI_API_KEY }},
               GEMINI_API_KEY_SECONDARY=${{ secrets.GEMINI_API_KEY_SECONDARY }},
               SECRET_KEY=${{ secrets.SECRET_KEY }},

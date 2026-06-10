@@ -41,6 +41,13 @@ variable "gemini_api_key_secondary" {
   sensitive   = true
 }
 
+variable "gemini_api_keys" {
+  description = "Komma-separierte Liste aller Gemini-API-Keys (Multi-Key-Fallback). Hat Vorrang vor PRIMARY/SECONDARY."
+  type        = string
+  sensitive   = true
+  default     = ""
+}
+
 variable "secret_key" {
   description = "JWT secret key"
   type        = string
@@ -241,6 +248,7 @@ resource "aws_lambda_function" "api" {
   environment {
     variables = {
       DATABASE_URL                = "postgresql://${aws_db_instance.postgres.username}:${var.db_password}@${aws_db_instance.postgres.address}:${aws_db_instance.postgres.port}/${aws_db_instance.postgres.db_name}"
+      GEMINI_API_KEYS             = var.gemini_api_keys
       GEMINI_API_KEY_PRIMARY      = var.gemini_api_key_primary
       GEMINI_API_KEY_SECONDARY    = var.gemini_api_key_secondary
       SECRET_KEY                  = var.secret_key
