@@ -1,67 +1,140 @@
-# Projekt 5 — Red Flag or Green Flag? & Excuse Generator Pro
+# 🚩 Red Flag or Green Flag? & 🎭 Excuse Generator Pro
 
-KI-gestützte Web-App rund um zwischenmenschliche Situationen: einmal hilft
-die KI beim ehrlichen Verdict („Red Flag oder Green Flag?"), einmal beim
-eleganten Davonkommen („Excuse Generator"). Die User-Eingabe ist beide
-Male dieselbe Form — eine Situation beschreiben — und die KI liefert
-etwas Konkretes zurück: Bewertung samt Community-Vote oder eine fertige
-Ausrede zum Verschicken.
+KI-gestützte Web-App rund um zwischenmenschliche Situationen: Die KI
+bewertet, ob ein Verhalten ein Warnsignal ist — und schreibt direkt die
+passende Entschuldigung, falls man selbst der Grund war.
 
-**Techstarter · Kurs 25-06 · Abschlussprojekt**
+**🌐 Live ausprobieren: <https://d11bygnckfqylt.cloudfront.net>**
 
----
-
-## 🔴 Red Flag or Green Flag?
-
-Eine Situation beschreiben — Beziehung, Freundschaft, Job, was auch immer.
-Die KI analysiert sie und gibt ein klares Verdict:
-
-- 🔴 **Red Flag**
-- 🟡 **Yellow Flag**
-- 🟢 **Green Flag**
-
-— jeweils mit Begründung, warum.
-
-Danach landet der Post **anonym** in der Community: andere stimmen ab, ob
-sie zustimmen. Am Ende wird sichtbar, wie viele Menschen den Verdacht
-teilen — oder ob hier jemand überreagiert.
-
-**Der Twist:** Es lässt sich auch die Gegenseite eingeben — „mein Partner
-sagt das über mich, bin ich ein Red Flag?". Dann richtet die App eben über
-denjenigen, der fragt.
+*Techstarter · Kurs 25-06 · Abschlussprojekt*
 
 ---
 
-## 🎭 Excuse Generator Pro
+## Was die App kann
 
-Einen Termin verpasst, zu spät dran, etwas vergessen — oder einfach keine
-Lust hinzugehen.
+### 🔴 Red Flag or Green Flag?
 
-So funktioniert's:
+Eine Situation beschreiben — Beziehung, Freundschaft, Job, was auch
+immer — und einen Antwort-Ton wählen (direkt, emotional, formell oder
+humorvoll). Die KI liefert ein klares Verdict:
 
-- **Situation eingeben** — was ist passiert (oder soll „passiert" sein).
-- **Empfänger wählen** — Chef, Partner, Freund oder Familie. Der Ton passt
-  sich entsprechend an.
-- **Dreistigkeits-Grad einstellen** — von *absolut glaubwürdig* bis
-  *komplett absurd*.
+- 🚩 **Red Flag** oder ✅ **Green Flag**
+- **Score von 0 bis 10** — wie harmlos oder toxisch ist das Verhalten
+- **Begründung** im gewählten Ton
 
-Die KI generiert eine fertige, detaillierte Ausrede zum direkten Kopieren
-und Verschicken — plus eine kurze Begründung, **warum** sie in genau dieser
-Situation funktioniert.
+Bei einem Red Flag bietet die Ergebnisseite direkt an, eine
+Entschuldigung für die Situation zu generieren — falls man selbst
+die Red Flag war.
+
+### 🎭 Excuse Generator Pro
+
+Termin verpasst, zu spät, etwas vergessen? Situation beschreiben,
+Empfänger wählen (Chef, Partner, Freund, Familie), Ton festlegen — die
+KI generiert drei Dinge auf einmal:
+
+1. **Die Ausrede** — fertig zum Kopieren und Verschicken
+2. **Die aufrichtige Entschuldigung** — falls man doch die Wahrheit sagen will
+3. **Einen Tipp** — warum die Ausrede funktioniert und wie sie am besten ankommt
+
+### Konto optional
+
+Beides funktioniert **ohne Anmeldung**. Wer ein Konto anlegt (JWT-Login),
+bekommt seine Analysen und Ausreden in der Datenbank gespeichert — die
+persönliche Verlaufsansicht im Frontend ist in Arbeit.
 
 ---
 
-## Tech Stack
+## Tech-Stack
 
-| Schicht    | Technologie                                    |
-|------------|------------------------------------------------|
-| Frontend   | React (Vite) + Tailwind CSS + React Router     |
-| Backend    | FastAPI (Python) + Pydantic                    |
-| KI         | Gemini 2.5 Flash (Google AI)                   |
-| Datenbank  | PostgreSQL                                     |
-| Auth       | JWT + Bcrypt                                   |
-| DevOps     | Docker + docker-compose + GitHub Actions       |
-| AWS        | EC2 (t3.micro) · S3 + CloudFront               |
+| Schicht    | Technologie                                         |
+|------------|-----------------------------------------------------|
+| Frontend   | React (Vite) + Tailwind CSS + React Router          |
+| Backend    | FastAPI (Python 3.12) + Pydantic                    |
+| KI         | Google Gemini 2.5 Flash (Multi-Key-Pool mit Fallback) |
+| Datenbank  | PostgreSQL 16 (AWS RDS)                             |
+| Auth       | JWT + bcrypt                                        |
+| Hosting    | AWS Lambda + API Gateway · S3 + CloudFront          |
+| Infra & CI | Terraform · GitHub Actions (Lint → Test → Deploy)   |
+
+## Architektur
+
+```
+                        ┌──────────────────────────────┐
+   Browser ──────────►  │   CloudFront (CDN, HTTPS)    │
+                        └──────┬───────────────┬───────┘
+                          /*   │               │  /api/*
+                               ▼               ▼
+                        ┌────────────┐  ┌──────────────────┐
+                        │ S3 Bucket  │  │   API Gateway    │
+                        │ (React-    │  └────────┬─────────┘
+                        │  Build)    │           ▼
+                        └────────────┘  ┌──────────────────┐
+                                        │  Lambda (FastAPI │
+                                        │  via Mangum)     │
+                                        └───┬──────────┬───┘
+                                            ▼          ▼
+                                   ┌─────────────┐  ┌─────────────────┐
+                                   │ RDS         │  │ Gemini 2.5 Flash│
+                                   │ PostgreSQL  │  │ (Multi-Key-Pool)│
+                                   └─────────────┘  └─────────────────┘
+```
+
+Jeder Push auf `develop` oder `main` deployt automatisch über GitHub
+Actions: Backend als Lambda-ZIP, Frontend nach S3 mit
+CloudFront-Cache-Invalidation. Die AWS-Basis-Infrastruktur (S3,
+CloudFront, Lambda, API Gateway, RDS) wird per Terraform provisioniert.
+
+---
+
+## Lokal starten
+
+Voraussetzungen: Python 3.12+, Node.js 20+, ein
+[Gemini-API-Key](https://aistudio.google.com) (kostenlos).
+
+### Option A — Docker
+
+```bash
+cp backend/.env.example backend/.env
+# in backend/.env die GEMINI_API_KEY(S) eintragen
+
+docker-compose up --build
+```
+
+| Service   | URL                        |
+|-----------|----------------------------|
+| Frontend  | http://localhost:80        |
+| Backend   | http://localhost:8000      |
+| API-Docs  | http://localhost:8000/docs |
+
+### Option B — Manuell
+
+```bash
+# Terminal 1 — Backend
+cd backend
+python -m venv venv && source venv/Scripts/activate   # Windows: venv\Scripts\activate
+pip install -r requirements.txt
+cp .env.example .env                                   # Keys eintragen
+uvicorn main:app --reload
+
+# Terminal 2 — Frontend
+cd frontend-rfgf
+npm install
+npm run dev                                            # → http://localhost:5173
+```
+
+Der Vite-Dev-Server proxyt `/api/*` automatisch an `localhost:8000`.
+
+---
+
+## Deployment & weitere Doku
+
+| Dokument | Inhalt |
+|---|---|
+| [`docs/DEPLOYMENT.md`](docs/DEPLOYMENT.md) | AWS-Setup, GitHub-Secrets, Terraform-Ablauf |
+| [`docs/USAGE.md`](docs/USAGE.md) | Befehls-Referenz für Terraform, Actions, Lambda |
+| [`docs/IMPLEMENTATION.md`](docs/IMPLEMENTATION.md) | Architektur- und Komponenten-Beschreibung |
+| [`docs/CHANGELOG.md`](docs/CHANGELOG.md) | Protokoll der CI/CD- und Deploy-Einrichtung |
+| [`docs/lizenzen.md`](docs/lizenzen.md) | Lizenzen der verwendeten Pakete |
 
 ---
 
@@ -75,188 +148,26 @@ Situation funktioniert.
 | Miguel Gil Vera | AWS & Deploy | [@Zencey](https://github.com/Zencey)               |
 | Roman           | CI/CD        | [@kokolores495](https://github.com/kokolores495)   |
 
----
-
 ## Workflow
 
-`main` bleibt unberührt — direkte Pushes finden nicht statt. Gearbeitet
-wird in **Feature-Branches**, die per Pull Request gegen `develop` gemergt
-werden. Der Maintainer macht den Release-Merge `develop` → `main`.
+`main` ist der Release-Stand, gearbeitet wird in Feature-Branches
+(`feat/`, `fix/`, `docs/`, `refactor/`) per Pull Request gegen
+`develop`. Release-Merges `develop` → `main` macht der Maintainer.
+Beide Branches deployen automatisch.
 
-Branch-Namensschema:
-
-- `feat/<thema>` — neue Funktionen
-- `fix/<thema>` — Bugfixes
-- `docs/<thema>` — reine Dokumentations-Änderungen
-- `refactor/<thema>` — Umbauten ohne Verhaltensänderung
-
-**Hinweis zur technischen Absicherung:** Branch-Protection-Rules sind für
-Private Repos auf dem Free-Plan nicht verfügbar (GitHub-Limitierung). Die
-Regel „kein direkter Push auf `main`" ist deshalb aktuell Team-Disziplin
-statt erzwungener Regel. Sobald das Repo Public ist oder auf einem
-Pro-Plan läuft, wird die Regel als Branch-Protection bzw. Ruleset
-nachgezogen.
+**Tooling:** Ein Pre-Commit-Hook erstellt GitHub-Issues aus `ideen.txt`
+und `stories.txt` — Einrichtung und Anleitung in
+[`tools/hooks/SETUP.md`](tools/hooks/SETUP.md).
 
 ---
 
-## Setup
+## Projektstatus
 
-### Voraussetzungen
-
-- Python 3.12+
-- Node.js 20+
-- Docker + docker-compose
-- Google AI API Key (<https://aistudio.google.com>)
-
-### Option A: Docker
-
-```bash
-cp backend/.env.example backend/.env
-# backend/.env: GEMINI_API_KEY eintragen
-
-docker-compose up --build
-```
-
-| Service   | URL                        |
-|-----------|----------------------------|
-| Frontend  | http://localhost:80        |
-| Backend   | http://localhost:8000      |
-| API Docs  | http://localhost:8000/docs |
-
-### Option B: Manuell
-
-```powershell
-# Terminal 1 — Backend
-cd backend
-python -m venv venv
-.\venv\Scripts\activate
-pip install -r requirements.txt
-cp .env.example .env
-uvicorn main:app --reload
-
-# Terminal 2 — Frontend
-cd frontend-rfgf
-npm install
-npm run dev
-```
-
----
-
-## EC2 Connect — Verbindung zur AWS-Instanz
-
-PowerShell-Tool für SSH-Verbindungen zur Techstarter-AWS-EC2-Instanz —
-übernommen aus Projekt 4.5. Kann auch mehrere Instanzen managen und legt
-den SSH-Alias passend in `~/.ssh/config` an.
-
-### Erstmal einrichten
-
-In `tools/ec2/connect-ec2.ps1` ist im `$instances`-Block eine TODO-Vorlage.
-Dort die echte Instance-ID, Region und den `.pem`-Dateinamen eintragen,
-sobald die Techstarter-AWS-Instanz für Projekt 5 steht.
-
-Voraussetzungen:
-
-- AWS CLI installiert (sonst bietet das Script die Installation per `winget` an)
-- SSH-Key (`.pem`) in `~/.ssh/`
-- AWS-Credentials — werden beim ersten Start interaktiv abgefragt
-  (Portal: <https://techstarter-sandboxes.awsapps.com/start/>)
-
-### Verwendung
-
-```powershell
-# Interaktives Menü
-.\tools\ec2\connect-ec2.ps1
-# oder Doppelklick auf tools/ec2/start-ec2.bat
-
-# Direkt
-.\tools\ec2\connect-ec2.ps1 -Action status
-.\tools\ec2\connect-ec2.ps1 -Action connect -Instance projekt5
-.\tools\ec2\connect-ec2.ps1 -Action stop    -Instance projekt5
-```
-
-Nach dem ersten Verbinden steht der SSH-Alias in `~/.ssh/config` — danach
-reicht `ssh projekt5` (Instanz muss laufen).
-
-Ausführliche Anleitung: [`tools/ec2/README.md`](tools/ec2/README.md).
-
----
-
-## Git-Hooks — Aufgaben automatisch als Issues anlegen
-
-Im Repo steckt ein Pre-Commit-Hook, der aus zwei Textdateien automatisch
-GitHub-Issues erstellt. Praktisch, um Ideen und User Stories schnell
-festzuhalten, ohne die GitHub-Oberfläche zu öffnen.
-
-### Einrichtung (einmalig pro Klon)
-
-Voraussetzung: [GitHub CLI](https://cli.github.com) installiert und
-angemeldet (`gh auth login`).
-
-```bash
-# Windows — Doppelklick genügt
-setup-hooks.bat
-
-# Mac/Linux
-bash tools/hooks/setup-hooks.sh
-```
-
-Das Skript installiert den Hook, legt `ideen.txt` und `stories.txt` an und
-erstellt die Labels `idea` und `user-story`.
-
-### Verwendung
-
-**Schnelle Ideen** → in `ideen.txt` eintragen:
-
-```
-- Dark Mode einbauen
-- Bug: Ergebnis lässt sich nicht kopieren
-```
-
-Jede Zeile mit `- ` wird zu einem Issue mit Label `idea`.
-
-**User Stories** → in `stories.txt` eintragen:
-
-```
----
-Als: Nutzer
-Möchte ich: den Dreistigkeits-Grad einstellen können
-Damit: die Ausrede zur Situation passt
-Akzeptanzkriterien:
-  - Schieberegler von „glaubwürdig" bis „absurd"
-Aufgaben:
-  - [ ] Slider-Komponente bauen
----
-```
-
-Jeder `---`-Block wird zu einem Issue mit Label `user-story`.
-
-Beim nächsten `git commit` läuft der Hook automatisch: die Issues werden
-angelegt und die Dateien danach auf ihre Vorlage zurückgesetzt. Zeilen mit
-`#` sind Kommentare und bleiben erhalten.
-
-Ausführliche Anleitung samt Troubleshooting: [`tools/hooks/SETUP.md`](tools/hooks/SETUP.md).
-
----
-
-## MVP-Checkliste
-
-- [x] Projektstruktur
-- [x] Backend-Endpoints (analyze + excuse)
-- [x] Gemini 2.5 Flash Integration
-- [x] Frontend mit React/Vite
-- [x] ToneSelector mit Animationen
-- [x] Hover-Effekte durchgängig
-- [x] Docker-Setup
-- [ ] PostgreSQL-Datenbankmodelle
-- [ ] User-Auth (JWT)
-- [ ] History
-- [ ] GitHub-Actions-CI/CD
-- [ ] AWS-EC2-Deployment
-
----
-
-## Status
-
-🚧 Architektur und Workflow stehen. Marinas Code-Scaffold und Lukas'
-Backend-Setup sind in `develop` integriert. Als Nächstes: Auth, History,
-CI/CD-Pipeline, AWS-Deploy.
+- [x] Red-Flag-Analyse mit Score und Begründung (Gemini 2.5 Flash)
+- [x] Excuse Generator mit Ausrede, Entschuldigung und Tipp
+- [x] Registrierung und Login (JWT), anonyme Nutzung möglich
+- [x] Speicherung der Analysen/Ausreden für eingeloggte Nutzer
+- [x] Serverless-Deployment auf AWS (Lambda, S3, CloudFront, RDS)
+- [x] CI/CD-Pipeline mit Tests und automatischem Deploy
+- [ ] Verlaufsansicht (History) im Frontend
+- [ ] Community-Voting auf anonyme Posts (Idee für die nächste Ausbaustufe)
