@@ -259,6 +259,19 @@ resource "aws_lambda_function" "api" {
       RATE_LIMIT_ENABLED          = "true"
     }
   }
+
+  # Code und Env-Vars werden von der CI verwaltet (update-function-code /
+  # update-function-configuration). Terraform legt sie beim ersten Erstellen
+  # an, fasst sie danach aber nicht mehr an — sonst wuerde jedes `apply` den
+  # echten Lambda-Code auf placeholder.zip zuruecksetzen und die per CI
+  # gesetzten Env-Vars (u. a. den GEMINI_API_KEYS-Multi-Key-Pool) ueberschreiben.
+  lifecycle {
+    ignore_changes = [
+      filename,
+      source_code_hash,
+      environment,
+    ]
+  }
 }
 
 resource "aws_lambda_permission" "apigw" {
