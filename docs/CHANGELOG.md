@@ -78,7 +78,7 @@ ACCESS_TOKEN_EXPIRE_MINUTES = settings.ACCESS_TOKEN_EXPIRE_MINUTES
 ### 8. Generated secure SECRET_KEY
 Generated a cryptographically random 64-character hex SECRET_KEY and added it as a GitHub Secret:
 ```
-81b57597fc9982ce055bad86f39ec347202d4a95e3a7fd5dfa0dc84225c313f9
+<REDACTED — Wert liegt ausschliesslich in GitHub Secrets>
 ```
 
 ---
